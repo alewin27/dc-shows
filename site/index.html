@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DC Shows</title>
+  <meta name="description" content="Upcoming shows at Washington, D.C. area music venues, updated weekly.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DC Shows">
+  <meta name="theme-color" content="#121014">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title-row">
+      <h1>DC Shows</h1>
+      <button class="icon-btn" id="venuesBtn" aria-label="Venues and filters">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        <span class="dot" id="filterDot" hidden></span>
+      </button>
+    </div>
+    <p class="updated" id="updated">Loading…</p>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+      <input id="search" type="search" placeholder="Artist or venue" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+    </label>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="all" aria-selected="true">Upcoming</button>
+      <button role="tab" data-tab="new">New<span class="count" id="newCount"></span></button>
+      <button role="tab" data-tab="changes">Changes<span class="count" id="changesCount"></span></button>
+      <button role="tab" data-tab="starred">Starred</button>
+    </nav>
+  </header>
+
+  <main id="list" aria-live="polite"></main>
+
+  <dialog id="venuesSheet" class="sheet">
+    <form method="dialog">
+      <div class="sheet-head">
+        <h2>Venues</h2>
+        <button class="text-btn" value="close">Done</button>
+      </div>
+      <div class="areas" id="areas"></div>
+      <div class="sheet-actions">
+        <button type="button" class="text-btn" id="allVenues">Select all</button>
+        <button type="button" class="text-btn" id="noVenues">Clear</button>
+      </div>
+      <ul class="venue-list" id="venueList"></ul>
+      <p class="fine">Listings update every Monday morning. A venue marked “not updated” couldn’t be read this week; its shows are from the last successful update.</p>
+    </form>
+  </dialog>
+
+  <template id="showTpl">
+    <article class="show">
+      <a class="show-main" target="_blank" rel="noopener">
+        <div class="when"></div>
+        <div class="what">
+          <h3></h3>
+          <p class="support"></p>
+          <p class="where"></p>
+        </div>
+      </a>
+      <div class="show-side">
+        <button class="star" aria-label="Star this show" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" /></svg>
+        </button>
+        <button class="cal" aria-label="Add to calendar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 13v5M9.5 15.5h5" /></svg>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

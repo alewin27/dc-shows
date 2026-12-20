@@ -1,0 +1,29 @@
+# Diagnostic run, started by hand from the Actions tab: saves every venue
+# page to the "probe" branch so per-venue parsers can be written.
+name: Probe venue sites
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scraper/probe.js
+      - run: cat probe/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Push to the probe branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan probe
+          git rm -rq --cached .
+          git add -f probe
+          git commit -qm "Venue probe $(date -u +%F)"
+          git push -f origin probe
