@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <script>
+        window.plotConsentSettings = {"enabled":false,"cookieName":"plot_cookie_consent","cookieTtlDays":180,"state":{"has_choice":false,"essential":true,"analytics":false,"marketing":false},"title":"Your privacy","body":"We use essential cookies to make this site work. With your permission, we will also load analytics and marketing tools configured for this site.","privacyUrl":""};
+        /* Host-local fan/analytics state. Never store WordPress credentials here. */
+(function () {
+    'use strict';
+    if (window.PlotBrowserState) return;
+    var ttl = {plot_favourites:365, plot_favourites_session:365, plot_favourites_contacted:365, plot_signals_visitor:365, plot_signals_session:1/48};
+    var prefix = 'plot_browser_state_v1:';
+    function handles(name) { return Object.prototype.hasOwnProperty.call(ttl, name); }
+    function cookie(name) {
+        var item = document.cookie.split(';').map(function (s) { return s.trim(); }).find(function (s) { return s.indexOf(name + '=') === 0; });
+        if (!item) return '';
+        try { return decodeURIComponent(item.slice(name.length + 1)); } catch (_) { return ''; }
+    }
+    function expireCookie(name) { document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); }
+    function write(name, value, days) {
+        if (!handles(name)) throw new Error('Unsupported browser state');
+        if (days === undefined) days = ttl[name];
+        if (!Number.isFinite(days)) throw new Error('Invalid browser state lifetime');
+        if (days <= 0) { remove(name); return; }
+        var record = JSON.stringify({value:String(value), expiresAt:Date.now() + days * 86400000});
+        try {
+            localStorage.setItem(prefix + name, record);
+            if (localStorage.getItem(prefix + name) !== record) throw new Error('Storage write failed');
+            expireCookie(name);
+        } catch (_) {
+            // Preserve existing functionality when persistent storage is unavailable.
+            // Such requests deliberately retain the existing private-cache bypass.
+            document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=' + Math.floor(days * 86400) + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        }
+    }
+    function read(name) {
+        if (!handles(name)) throw new Error('Unsupported browser state');
+        var legacy = cookie(name);
+        if (legacy) { write(name, legacy, ttl[name]); return legacy; }
+        try {
+            var record = JSON.parse(localStorage.getItem(prefix + name) || 'null');
+            if (record && typeof record.value === 'string' && Number.isFinite(record.expiresAt) && record.expiresAt > Date.now()) return record.value;
+            localStorage.removeItem(prefix + name);
+        } catch (_) { /* Unavailable, malformed or expired state is absent. */ }
+        return '';
+    }
+    function remove(name) {
+        if (!handles(name)) throw new Error('Unsupported browser state');
+        try { localStorage.removeItem(prefix + name); } catch (_) {}
+        expireCookie(name);
+    }
+    window.PlotBrowserState = {handles:handles, read:read, write:write, remove:remove};
+})();
+        /* Runs before configured tracking. Public HTML contains no visitor consent state. */
+(function () {
+    'use strict';
+    if (window.PlotConsent) return;
+    var settings = window.plotConsentSettings || {};
+    var name = settings.cookieName || 'plot_cookie_consent';
+    var storageKey = name + '_state';
+    var reloading = false;
+    function empty() { return {has_choice: false, essential: true, analytics: false, marketing: false}; }
+    function normalize(value) {
+        if (!value || typeof value !== 'object' || typeof value.analytics !== 'boolean' || typeof value.marketing !== 'boolean') return empty();
+        return {has_choice: true, essential: true, analytics: value.analytics, marketing: value.marketing};
+    }
+    function read() {
+        try {
+            var cookie = document.cookie.split(';').map(function (s) { return s.trim(); }).find(function (s) { return s.indexOf(name + '=') === 0; });
+            if (cookie !== undefined) return normalize(JSON.parse(decodeURIComponent(cookie.slice(name.length + 1))));
+            var stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+            // Expired cookies and old indefinite localStorage entries must not revive consent.
+            if (stored && stored.expiresAt > Date.now()) return normalize(stored);
+        } catch (error) { /* Invalid or inaccessible storage denies consent. */ }
+        return empty();
+    }
+    function allows(category) {
+        if (category === 'essential' || category === 'not_needed_via_consent') return true;
+        if (category !== 'analytics' && category !== 'marketing') return false;
+        return !reloading && (!settings.enabled || read()[category] === true);
+    }
+    function removeCookies(pattern) {
+        document.cookie.split(';').forEach(function (part) {
+            var key = part.trim().split('=')[0];
+            if (!pattern.test(key)) return;
+            var domains = ['', location.hostname];
+            var bits = location.hostname.split('.');
+            while (bits.length > 1) { domains.push('.' + bits.join('.')); bits.shift(); }
+            domains.forEach(function (domain) {
+                document.cookie = key + '=; Max-Age=0; path=/; SameSite=Lax' + (domain ? '; domain=' + domain : '');
+            });
+        });
+    }
+    function cleanDeniedCookies(state) {
+        if (!settings.enabled) return;
+        if (!state.analytics) {
+            if (window.PlotBrowserState) {
+                window.PlotBrowserState.remove('plot_signals_visitor');
+                window.PlotBrowserState.remove('plot_signals_session');
+            }
+            removeCookies(/^(plot_signals_(visitor|session)$|_ga($|_)|_gid$|_gat($|_))/);
+            try {
+                // Also clear migrated identities after a canary is disabled.
+                localStorage.removeItem('plot_browser_state_v1:plot_signals_visitor');
+                localStorage.removeItem('plot_browser_state_v1:plot_signals_session');
+                localStorage.removeItem('plot_signals_fan_modal_page_views');
+                localStorage.removeItem('plot_signals_fan_modal_shown');
+            } catch (error) {}
+        }
+        if (!state.marketing) removeCookies(/^(_fbp|_fbc)$/);
+    }
+    function save(choice) {
+        var state = normalize(choice);
+        if (!state.has_choice) return;
+        var withdrawing = (allows('analytics') && !state.analytics) || (allows('marketing') && !state.marketing);
+        var ttl = (parseInt(settings.cookieTtlDays, 10) || 180) * 86400;
+        var payload = {analytics: state.analytics, marketing: state.marketing};
+        document.cookie = name + '=' + encodeURIComponent(JSON.stringify(payload)) + '; Max-Age=' + ttl + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        try { localStorage.setItem(storageKey, JSON.stringify(Object.assign({}, payload, {has_choice: true, expiresAt: Date.now() + ttl * 1000}))); } catch (error) {}
+        reloading = withdrawing;
+        settings.state = state;
+        initialChoice = JSON.stringify(state);
+        var banner = document.querySelector('.JS--plotConsentBanner');
+        if (banner) banner.hidden = true;
+        cleanDeniedCookies(state);
+        window.dispatchEvent(new CustomEvent('plot:consent-changed', {detail: state}));
+        // Only withdrawal needs a reload to tear down existing third-party code.
+        if (withdrawing) location.reload();
+        else activateAll();
+    }
+    async function activate(packet) {
+        var category = packet.dataset.plotConsentCategory;
+        if (!allows(category) || packet.dataset.plotConsentActivated) return;
+        packet.dataset.plotConsentActivated = '1';
+        var html;
+        try { html = JSON.parse(packet.textContent); } catch (error) { return; }
+        var template = document.createElement('template');
+        template.innerHTML = html;
+        template.content.querySelectorAll('noscript').forEach(function (el) { el.remove(); });
+        // Detached template content does not fetch images/iframes or execute scripts.
+        var scripts = Array.from(template.content.querySelectorAll('script'));
+        var placeholders = scripts.map(function (script) {
+            var placeholder = document.createComment('consented script');
+            script.replaceWith(placeholder);
+            return placeholder;
+        });
+        if (!allows(category)) return;
+        packet.after(template.content);
+        for (var i = 0; i < scripts.length; i++) {
+            if (!allows(category)) return;
+            var original = scripts[i];
+            var script = document.createElement('script');
+            Array.from(original.attributes).forEach(function (attr) { script.setAttribute(attr.name, attr.value); });
+            script.textContent = original.textContent;
+            var executable = !script.type || /^(text\/javascript|application\/javascript|module)$/i.test(script.type);
+            if (executable && (script.src || script.type === 'module')) {
+                script.async = false;
+                await new Promise(function (resolve) {
+                    script.onload = script.onerror = resolve;
+                    placeholders[i].replaceWith(script);
+                });
+            } else {
+                placeholders[i].replaceWith(script);
+            }
+        }
+    }
+    var activationRunning = false;
+    async function activateAll() {
+        if (activationRunning) return;
+        activationRunning = true;
+        try {
+            for (var packet of document.querySelectorAll('script[data-plot-consent-category]')) await activate(packet);
+        } finally { activationRunning = false; }
+    }
+    function openPreferences() {
+        var banner = document.querySelector('.JS--plotConsentBanner');
+        if (!banner) return;
+        var state = read();
+        banner.hidden = false;
+        var actions = banner.querySelector('.plotConsentBanner__actions');
+        if (actions) actions.hidden = true;
+        banner.querySelector('.JS--plotConsentPreferences').hidden = false;
+        banner.querySelector('.JS--plotConsentAnalytics').checked = state.analytics;
+        banner.querySelector('.JS--plotConsentMarketing').checked = state.marketing;
+        banner.querySelector('.JS--plotConsentSave').focus();
+    }
+    function init() {
+        var state = read();
+        settings.state = state;
+        cleanDeniedCookies(state);
+        var banner = document.querySelector('.JS--plotConsentBanner');
+        if (banner && !banner.dataset.consentBound) {
+            banner.dataset.consentBound = '1';
+            banner.hidden = !settings.enabled || state.has_choice;
+            banner.querySelector('.JS--plotConsentAcceptAll').onclick = function () { save({analytics: true, marketing: true}); };
+            banner.querySelector('.JS--plotConsentEssentialOnly').onclick = function () { save({analytics: false, marketing: false}); };
+            banner.querySelector('.JS--plotConsentManage').onclick = openPreferences;
+            banner.querySelector('.JS--plotConsentSave').onclick = function () {
+                save({analytics: banner.querySelector('.JS--plotConsentAnalytics').checked, marketing: banner.querySelector('.JS--plotConsentMarketing').checked});
+            };
+        }
+        document.querySelectorAll('.JS--plotConsentOpenPreferences').forEach(function (button) { button.onclick = openPreferences; });
+        activateAll();
+    }
+    window.PlotConsent = {init: init, getState: read, allows: allows, save: save, openPreferences: openPreferences};
+    settings.state = read();
+    window.addEventListener('storage', function (event) {
+        if (event.key === storageKey) { reloading = true; cleanDeniedCookies(read()); location.reload(); }
+    });
+    // Back/forward cache must not resume a page with a superseded choice.
+    var initialChoice = JSON.stringify(read());
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted && JSON.stringify(read()) !== initialChoice) { reloading = true; location.reload(); }
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
+    </script>
+    <script type="application/json" data-plot-consent-category="analytics">"\u003C!-- Google tag (gtag.js) --\u003E\r\n\u003Cscript async src=\u0022https:\/\/www.googletagmanager.com\/gtag\/js?id=G-1GS9PBRDVP\u0022\u003E\u003C\/script\u003E\r\n\u003Cscript\u003E\r\n  window.dataLayer = window.dataLayer || [];\r\n  function gtag(){dataLayer.push(arguments);}\r\n  gtag(\u0027js\u0027, new Date());\r\n\r\n  gtag(\u0027config\u0027, \u0027G-1GS9PBRDVP\u0027);\r\n\u003C\/script\u003E"</script>
+    
+	<meta charset="utf-8">
+	<meta http-equiv="cache-control" content="no-cache">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    
+            <link href="https://www.dc9.club/wp-content/themes/plot-bella/build/versioned/880ed3abfcce1da88db42a962eb27b15ea7ab32f/style-main.css?v=1797593635" rel="stylesheet" media="all">
+    
+    
+    <style class="plotCustomCSS">h2, .banner__title {
+  color: white;
+}
+.siteMainHeader__desktop-menu ul > li a {
+  font-family: var(--headingsFontFamily);
+}
+@media screen and (min-width: 1024px) {
+  .page-store .thirdPartyfEmbed {
+    width: 33%;
+    float: left;
+  }
+}
+.body {
+  background-position: center top;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+}
+#siteMainHeader:before {
+  background: none;
+}
+.withCard .plotCard h3 {
+  color: white;
+}
+.listing.plotCard {
+  width: 100%;
+}
+/* Contact map: restore responsive 3:2 proportions */
+.page-contact .thirdPartyEmbed__embed iframe[src*="google.com/maps"] {
+  width: 100%;
+  height: auto !important;
+  aspect-ratio: 1.5;
+}
+/* Food menu: centre descriptions and prices */
+.page-menu .contentColumns__content.plotContentArea {
+  text-align: center;
+}
+</style>
+    <!-- plot-clone-site:tenant-478-42fdbcd49411bfcf143fc260a4cfad55 -->
+<script data-plot-clone-marker="plot-clone-site:tenant-478-42fdbcd49411bfcf143fc260a4cfad55" id="plot-clone-protection">
+window.PlotCloneProtection={"siteId":"tenant-478-42fdbcd49411bfcf143fc260a4cfad55","canonicalOrigin":"https:\/\/www.dc9.club","allowedHosts":["dc9.builtwithplot.com","www.dc9.club","dc9.club"],"mode":"report","brand":"DC9","policyEndpoint":"https:\/\/api.builtwithplot.com\/api\/clone-protection\/policy\/tenant-478-42fdbcd49411bfcf143fc260a4cfad55","alertEndpoint":"https:\/\/api.builtwithplot.com\/api\/clone-protection\/report"};
+(function () {
+    'use strict';
+    var config = window.PlotCloneProtection;
+    if (!config || config.mode === 'off' || !Array.isArray(config.allowedHosts)) return;
+    var host = window.location.hostname.toLowerCase().replace(/\.$/, '');
+    if (config.allowedHosts.indexOf(host) !== -1) return;
+
+    // Query strings can contain personal information; never report or forward them.
+    var pageUrl = window.location.origin + window.location.pathname;
+    var report = function () {
+        if (!config.alertEndpoint) return;
+        var body = JSON.stringify({ siteId: config.siteId, page_url: pageUrl });
+        try {
+            if (navigator.sendBeacon && navigator.sendBeacon(config.alertEndpoint, new Blob([body], { type: 'text/plain' }))) return;
+        } catch (error) {}
+        if (window.fetch) window.fetch(config.alertEndpoint, {
+            method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+            headers: { 'Content-Type': 'text/plain' }, body: body
+        }).catch(function () {});
+    };
+    report();
+
+    // Recheck with the authority before showing a warning: cached HTML may predate
+    // a legitimate domain migration. A collector outage must not block a website.
+    if (!config.policyEndpoint || !window.fetch) return;
+    window.fetch(config.policyEndpoint, { credentials: 'omit', cache: 'no-store' })
+        .then(function (response) { if (!response.ok) throw new Error('Policy unavailable'); return response.json(); })
+        .then(function (policy) {
+            if (!policy || policy.siteId !== config.siteId || policy.mode !== 'enforce'
+                || !Array.isArray(policy.allowedHosts) || policy.allowedHosts.indexOf(host) !== -1) return;
+            var canonical = new URL(policy.canonicalOrigin);
+            if (canonical.protocol !== 'https:' || canonical.username || canonical.password
+                || policy.allowedHosts.indexOf(canonical.hostname) === -1) return;
+            var target = canonical.origin + window.location.pathname;
+            var render = function () {
+                var main = document.createElement('main');
+                main.setAttribute('role', 'alert');
+                main.style.cssText = 'display:block;max-width:720px;margin:12vh auto;padding:32px;font:20px/1.5 system-ui,sans-serif;color:#111;background:#fff';
+                var title = document.createElement('h1');
+                title.textContent = 'This is not the official ' + (policy.brand || 'event') + ' website';
+                var message = document.createElement('p');
+                message.textContent = 'Do not enter personal or payment information here. You will be redirected to the official website.';
+                var link = document.createElement('a');
+                link.href = target;
+                link.textContent = 'Go to the official website';
+                main.appendChild(title); main.appendChild(message); main.appendChild(link);
+                document.body.replaceChildren(main);
+                document.body.style.cssText = 'display:block!important;visibility:visible!important;opacity:1!important;background:#fff!important';
+                document.title = 'Unofficial website';
+                window.setTimeout(function () { window.location.replace(target); }, 5000);
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
+            else render();
+        }).catch(function () {});
+})();
+</script>
+<meta property="og:title" content="Events" /><meta name="description" content="Events — DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004" /><meta property="og:description" content="Events — DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004" /><meta property="og:url" content="https://www.dc9.club/events/" /><meta property="og:type" content="website" /><meta property="og:site_name" content="DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004" /><meta name="twitter:title" content="Events" /><meta name="twitter:description" content="Events — DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004" /><meta property="og:image" content="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/2200x2200/64ec137a8ae7fc4c/uploads/2024/12/DC9secondfloor-1.jpg?expires=1797909877&#038;signature=b8542b4ab07338080c253526f2560683466912eff1ec565ed093d5433d492f4c" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/2200x2200/64ec137a8ae7fc4c/uploads/2024/12/DC9secondfloor-1.jpg?expires=1797909877&#038;signature=b8542b4ab07338080c253526f2560683466912eff1ec565ed093d5433d492f4c" /><meta property="og:image:alt" content="Events" /><meta name="twitter:image:alt" content="Events" /><meta property="og:image:width" content="1920" /><meta property="og:image:height" content="1080" /><title>Events | DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004</title>
+<meta name='robots' content='max-image-preview:large' />
+<meta name="plot-media-delivery" content="optimised-v1"><link rel='dns-prefetch' href='//www.dc9.club' />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.dc9.club/api/oembed/1.0/embed?url=https%3A%2F%2Fwww.dc9.club%2Fevents%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.dc9.club/api/oembed/1.0/embed?url=https%3A%2F%2Fwww.dc9.club%2Fevents%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel='stylesheet' id='mediaelement-css' href='https://www.dc9.club/wp-includes/js/mediaelement/mediaelementplayer-legacy.min.css?ver=4.2.17' media='all' />
+<link rel='stylesheet' id='wp-mediaelement-css' href='https://www.dc9.club/wp-includes/js/mediaelement/wp-mediaelement.min.css?ver=7.1.5' media='all' />
+<link rel='stylesheet' id='plot-hero-scroll-reveal-css' href='https://www.dc9.club/wp-content/themes/plot-bella/modules/hero-scroll-reveal/style.css?ver=1797593635' media='all' />
+<script id="jquery-core-js" src="https://www.dc9.club/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://www.dc9.club/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<link rel="https://api.w.org/" href="https://www.dc9.club/api/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.dc9.club/api/wp/v2/pages/4920" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.dc9.club/xmlrpc.php?rsd" />
+
+<link rel="canonical" href="https://www.dc9.club/events/" />
+<link rel='shortlink' href='https://www.dc9.club/?p=4920' />
+<link rel="icon" href="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2025/02/DC9lettersSiteIconW.png" sizes="32x32" />
+<link rel="icon" href="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2025/02/DC9lettersSiteIconW.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2025/02/DC9lettersSiteIconW.png" />
+<meta name="msapplication-TileImage" content="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2025/02/DC9lettersSiteIconW.png" />
+<style type="text/css">:root {--siteBackgroundImage: url("https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/db9851581e2689473fe24311ff7fdefb/2600x2600-2600w/64ec137a8ae7fc4c/uploads/2024/12/DC9_Misc_140504-087-copy-800x534-1-1.jpg?expires=1797909877&signature=03ebc910977a1f552bd299dd2385bc34dea8ca1d2ea974a5f5c2983585f5624a");--siteBackgroundSize: cover;--siteBackgroundRepeat: no-repeat;--horizontalSpacing: 111;--verticalSpacing: 108;--layoutSpacing: 100;--siteMaxWidth: 1600;--siteSidePadding: 100;--roundedEdges: 0;--backgroundColor: #0a0a0a;--bodyColor: #ffffff;--highlightColor: #c91212;--secondaryHighlightColor: #6d280b;--altBackgroundColor: #1c1c1c;--altBodyColor: #ffffff;--altHighlightColor: #b50000;--altSecondaryHighlightColor: #d80000;--textureOverlayBackgroundGradientColor: #3b6d9b;--textureOverlayAltBackgroundGradientColor: #3b6d9b;--textureOverlayGradientStrength: 24;--baseFontSize: 16;--lineHeight: 100;--letterSpacing: 100;--linkStyle: none;--linkHoverStyle: underline;--adobeHeadingFontWeight: 700;--headingsLineHeight: 80;--headingStyle: uppercase;--headingsLetterSpacing: 115;--headingsScale: 1.8;--headingsSpacing: 100;--adobeHeadingSecondaryFontWeight: 700;--headingsSecondaryLineHeight: 100;--headingSecondaryStyle: none;--headingsSecondaryLetterSpacing: 100;--headingsSecondaryScale: 1.3;--headingsSecondarySpacing: 100;--adobeHeadingAccentFontWeight: 700;--headingsAccentLineHeight: 100;--headingAccentStyle: none;--headingsAccentLetterSpacing: 100;--headingsAccentScale: 1.3;--headingsAccentSpacing: 100;--subtitleStyle: uppercase;--subtitleScale: 1;--subtitleLetterSpacing: 100;--subtitleSpacing: 100;--adobeButtonFontWeight: 600;--buttonTextScale: 100;--buttonLetterSpacing: 100;--buttonFontStyle: uppercase;--buttonHorizontalSpacing: 50;--buttonVerticalSpacing: 100;--buttonBorderThickness: 1;--buttonBoxShadow: 0;--buttonRoundedEdges: 0;--buttonSecondaryBorderThickness: 1;--cardBorderThickness: 0;--cardShadow: 0;--cardRoundedEdges: 0;--ticketsButtonFontWeight: bold;--desktopTicketButtonBorderThickness: 0;--desktopTicketButtonBoxShadow: 0;--desktopTicketButtonRoundedEdges: 0;--desktopTicketButtonSpacing: 100;--desktopTicketButtonTextScale: 100;--mobileTicketButtonBorderThickness: 0;--mobileTicketButtonRoundedEdges: 0;--mobileTicketButtonBoxShadow: 0;--mobileTicketButtonSpacing: 150;--mobileTicketButtonTextScale: 120;--headerLogo: https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/12a3a3ce1143-DC9logotransparentWToutline2_72dpi.png?expires=1793713722&signature=081597016aefbf1c75c13a191dab04dce3f6875180e113d219f7a5102a6233dc;--logoSize: 220;--headerHeight: 50;--menuItemSpacing: 125;--headerFontWeight: normal;--headerFontStyle: uppercase;--headerLetterSpacing: 100;--headerFontScale: 1;--headerBorderThickness: 0;--headerShadow: 0;--bannerHeadingScale: 186;--bannerHomeHeadingScale: 164;--mobileMenuBackgroundImage: https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1793713722&signature=46ddfce5062fd142ebcff7c8983e1f37bbc88d8095541972a76671b60010f6b7;--mobileMenuBackgroundImageOpacity: 0.1;--mobileMenuTextScale: 100;--mobileMenuLineHeight: 100;--mobileMenuSecondaryTextScale: 100;--mobileMenuSecondaryLineHeight: 100;--subnavigationBorderThickness: 0;--statementTextTextScale: 100;--formBorderThickness: 0;--formRoundedEdges: 0;--inputBorderThickness: 0;--inputRoundedEdges: 0;--inputVerticalSpacing: 100;--siteOverlayOpacity: 40;--siteOverlayBlur: 0;--modalBorderRadius: 0;--notificationTextScale: 100;--socialMediaRoundedEdges: 39;--socialLinkScale: 100;--newsFeaturedArticlesImageHeight: 75;--latestArticlesImageHeight: 100;--artistsPageImageHeight: 104;--gaTicketRowBorderThickness: 0;--whatsOnPageImageHeight: 100;--whatsOnPageDateTimeScale: 70;--ticketRowBorderThickness: 0;--scheduleWrapBorder: 1;--scheduleBorder: 1;--scheduleListingCardHeadingScale: 100;--scheduleListingCardBorder: 0;--scheduleListingCardRoundedEdges: 0;--scheduleListingCardBoxShadow: 0;--scheduleDownloadBorder: 0;--scheduleDownloadBoxShadow: 0;--fiftyFiftyImageHeight: 100;--blockLinkHeight: 100;--blockLinkHeadingScale: 100;--featuredArtistsImageHeight: 100;--vendorListingImageHeight: 100;--vendorBadgeTextScale: 100;--vendorBadgeHorizontalSpacing: 100;--vendorBadgeVerticalSpacing: 100;--vendorBadgeRoundedEdges: 0;--textLineupTierOneScale: 100;--textLineupTierTwoScale: 100;--textLineupTierThreeScale: 100;--textLineupTierFourScale: 100;--videoPlayRoundedEdges: 0;--videoPlaySize: 100;--countdownClockScale: 100;--countdownClockBorderThickness: 0;--countdownClockRoundedEdges: 0;--countdownClockVerticalSpacing: 100;--countdownClockLabelScale: 100;--partnersScale: 150;--partnersBorderThickness: 0;--partnersPadding: 59;--footerBackgroundImage: ;--footerBackgroundImageOpacity: 1;--footerBorderThickness: 0;--ticketBlockBorderThickness: 1;--ticketBlockRoundedEdges: 0;--ticketBlockButtonBorderThickness: 0;--ticketBlockHeadingScale: 100;--featuredListingsSliderImageHeight: 100;--holdingPageLogoSize: 100;--linkColor: var(--highlightColor);--altLinkColor: var(--altHighlightColor);--headingsColor: var(--highlightColor);--altHeadingsColor: var(--altHighlightColor);--headingsSecondaryColor: var(--highlightColor);--altHeadingsSecondaryColor: var(--altHighlightColor);--headingsAccentColor: var(--highlightColor);--altHeadingsAccentColor: var(--altHighlightColor);--subtitleColor: var(--bodyColor);--altSubtitleColor: var(--altBodyColor);--buttonBackgroundColor: var(--highlightColor);--buttonTextColor: var(--bodyColor);--buttonBorderColor: var(--highlightColor);--buttonSecondaryBackgroundColor: var(--backgroundColor);--buttonSecondaryTextColor: var(--bodyColor);--buttonSecondaryBorderColor: var(--bodyColor);--buttonSelectedBackgroundColor: var(--bodyColor);--buttonSelectedTextColor: var(--backgroundColor);--buttonSelectedBorderColor: var(--bodyColor);--buttonAltBackgroundColor: var(--altSecondaryHighlightColor);--buttonAltTextColor: var(--bodyColor);--buttonAltBorderColor: var(--altSecondaryHighlightColor);--buttonAltSecondaryBackgroundColor: var(--altBackgroundColor);--buttonAltSecondaryTextColor: var(--altBodyColor);--buttonAltSecondaryBorderColor: var(--altBodyColor);--buttonAltSelectedBackgroundColor: var(--bodyColor);--buttonAltSelectedTextColor: var(--backgroundColor);--buttonAltSelectedBorderColor: var(--bodyColor);--cardBackgroundColor: var(--altBackgroundColor);--cardBodyColor: var(--altBodyColor);--cardHighlightColor: var(--highlightColor);--cardBorderColor: var(--altBodyColor);--cardAltBackgroundColor: var(--backgroundColor);--cardAltBodyColor: var(--bodyColor);--cardAltHighlightColor: var(--highlightColor);--cardAltBorderColor: var(--bodyColor);--calendarBackgroundColor: var(--highlightColor);--calendarTextColor: var(--bodyColor);--calendarSelectedDayBackgroundColor: var(--bodyColor);--calendarSelectedDayTextColor: var(--highlightColor);--desktopTicketButtonBackgroundColor: var(--highlightColor);--desktopTicketButtonTextColor: var(--altBodyColor);--desktopTicketButtonBorderColor: var(--altBodyColor);--mobileTicketButtonBackgroundColor: var(--altBackgroundColor);--mobileTicketButtonTextColor: var(--altBodyColor);--mobileTicketButtonBorderColor: var(--altBodyColor);--headerBackgroundColor: var(--bodyColor);--headerTextColor: var(--bodyColor);--headerCurrentPageTextColor: var(--highlightColor);--headerBorderColor: var(--bodyColor);--bannerTextColor: var(--bodyColor);--bannerAltTextColor: var(--altHighlightColor);--mobileMenuBackgroundColor: var(--altBackgroundColor);--mobileMenuTextColor: var(--altBodyColor);--mobileMenuHoverColor: var(--altHighlightColor);--subnavigationBackgroundColor: var(--altBackgroundColor);--subnavigationTextColor: var(--altBodyColor);--subnavigationSelectedTextColor: var(--altHighlightColor);--subnavigationBorderColor: var(--bodyColor);--formBorderColor: var(--altBodyColor);--inputBackgroundColor: var(--altBackgroundColor);--inputBorderColor: var(--altBodyColor);--inputTextColor: var(--altBodyColor);--inputHighlightColor: var(--altHighlightColor);--formSuccessBackgroundColor: var(--altBackgroundColor);--formSuccessTextColor: var(--altBodyColor);--formAltBorderColor: var(--altBodyColor);--inputAltBackgroundColor: var(--backgroundColor);--inputAltBorderColor: var(--bodyColor);--inputAltTextColor: var(--bodyColor);--inputAltHighlightColor: var(--altHighlightColor);--formAltSuccessBackgroundColor: var(--backgroundColor);--formAltSuccessTextColor: var(--bodyColor);--siteOverlayColor: var(--black);--notificationBackgroundColor: var(--secondaryHighlightColor);--notificationTextColor: var(--altBodyColor);--ticketRowHeadingColor: var(--highlightColor);--ticketRowButtonColor: var(--altBodyColor);--ticketRowButtonBgColor: var(--altBackgroundColor);--gaTicketRowButtonBorderColor: var(--altBodyColor);--ticketListDividerColor: var(--bodyColor);--ticketSectionHighlightColor: var(--highlightColor);--whatsOnDividerColor: var(--bodyColor);--dropdownContentAreaBackgroundColor: var(--altBackgroundColor);--dropdownContentAreaTextColor: var(--altBodyColor);--dropdownContentAreaSelectedHighlightColor: var(--altHighlightColor);--ticketRowTextColour: var(--bodyColor);--ticketRowBackgroundColour: var(--secondaryHighlightColor);--ticketRowBorderColor: var(--altBodyColor);--ticketRowButtonBackgroundColor: var(--backgroundColor);--ticketRowButtonTextColor: var(--altBodyColor);--ticketRowButtonBorderColor: var(--altBodyColor);--scheduleWrapBorderColor: var(--altBodyColor);--scheduleHeadingBg: var(--altBackgroundColor);--scheduleHeadingTextColor: var(--altBodyColor);--scheduleHeadingBorderColor: var(--altBodyColor);--scheduleMainColumnBorderColor: var(--altBodyColor);--scheduleMainRowBorderColor: var(--altBodyColor);--scheduleTimeColumnColor: var(--altBackgroundColor);--scheduleTimeTextColor: var(--altBodyColor);--scheduleListingCardBg: var(--altBackgroundColor);--scheduleListingCardHeadingColor: var(--altHighlightColor);--scheduleListingCardTextColor: var(--altBodyColor);--scheduleListingCardBorderColor: var(--bodyColor);--scheduleListingTicketsBackgroundColor: var(--backgroundColor);--scheduleListingTicketsTextColor: var(--bodyColor);--scheduleListingTicketsBorderColor: var(--bodyColor);--scheduleDownloadBackground: var(--altBackgroundColor);--scheduleDownloadTextColor: var(--altBodyColor);--scheduleDownloadBorderColor: var(--altBodyColor);--awardWinnerBg: var(--backgroundColor);--awardWinnerHighlight: var(--highlightColor);--awardWinnerTextColor: var(--altBodyColor);--altAwardWinnerBg: var(--altBackgroundColor);--altAwardWinnerHighlight: var(--altHighlightColor);--altAwardWinnerTextColor: var(--bodyColor);--delegateTableHeaderBg: var(--backgroundColor);--delegateTableHeaderTextColor: var(--bodyColor);--delegateTableBg: var(--altBackgroundColor);--delegateTableBodyTextColor: var(--altBodyColor);--blockLinkHoverOverlay: var(--highlightColor);--vendorBadgeBackgroundColor: var(--altBackgroundColor);--vendorBadgeTextColor: var(--altBodyColor);--textLineupTierOneColor: var(--bodyColor);--textLineupTierOneSeparatorColor: var(--highlightColor);--textLineupTierTwoColor: var(--bodyColor);--textLineupTierTwoSeparatorColor: var(--highlightColor);--textLineupTierThreeColor: var(--bodyColor);--textLineupTierThreeSeparatorColor: var(--highlightColor);--textLineupTierFourColor: var(--bodyColor);--textLineupTierFourSeparatorColor: var(--highlightColor);--playBarBackgroundColor: var(--backgroundColor);--playBarTextColor: var(--bodyColor);--playBarIconsColor: var(--bodyColor);--progressBarColor: var(--bodyColor);--progressBarHandleColor: var(--highlightColor);--videoPlayBackground: var(--highlightColor);--videoPlayIcon: var(--bodyColor);--countdownClockBackgroundColor: var(--altBackgroundColor);--countdownClockTextColor: var(--altBodyColor);--countdownClockBorderColor: var(--bodyColor);--partnersBorderColor: var(--bodyColor);--footerBackgroundColor: var(--altBackgroundColor);--footerTextColor: var(--altBodyColor);--footerBorderColor: var(--bodyColor);--footerInputBackgroundColor: var(--backgroundColor);--footerInputBorderColor: var(--bodyColor);--footerInputTextColor: var(--bodyColor);--footerButtonBackgroundColor: var(--highlightColor);--footerButtonTextColor: var(--bodyColor);--footerButtonBorderColor: var(--bodyColor);--footerFormSuccessBackgroundColor: var(--altBackgroundColor);--footerFormSuccessTextColor: var(--altBodyColor);--postFooterBackgroundColor: #000000;--postFooterTextColor: #ffffff;--inputPlaceholderColor: var(--darken);--inputAltPlaceholderColor: var(--darken);--modalBackgroundColor: var(--altBackgroundColor);--modalHeadingsColor: var(--altHighlightColor);--modalTextColor: var(--altBodyColor);--modalButtonBackgroundColor: var(--bodyColor);--modalButtonTextColor: var(--bodyColor);--modalButtonBorderColor: var(--bodyColor);--ticketBlockBackgroundColor: var(--darken);--ticketBlockTextColor: var(--bodyColor);--ticketBlockHighlightColor: var(--highlightColor);--ticketBlockBorderColor: var(--altBodyColor);--ticketBlockButtonBgColor: var(--backgroundColor);--ticketBlockButtonTextColor: var(--bodyColor);--ticketBlockButtonBorderColor: var(--bodyColor);--delegateTableBodyBg: var(--altBackgroundColor);--footerInputPlaceholderColor: var(--darken);}</style><style type="text/css">@font-face { font-family: 'customPrimaryFont'; src: url('https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/roboto.woff2') format('woff2'); font-weight: 400; font-style: normal; }@font-face { font-family: 'customPrimaryFont'; src: url('https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/roboto-bold.woff2') format('woff2'); font-weight: bold; font-style: normal; }@font-face { font-family: 'customHeadingFont'; src: url('https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/LYjNdG7kmE0gfaN9pQlCpVo.woff2') format('woff2'); }:root {--primaryFontFamily: 'customPrimaryFont';--bodyFontFamily: 'customPrimaryFont';--headingsFontFamily: 'customHeadingFont';}</style>        
+<link rel='stylesheet' id='wpforms-no-styles-css' href='https://www.dc9.club/wp-content/plugins/wpforms/assets/css/frontend/wpforms-no-styles.min.css?ver=1.10.1' media='all' />
+
+</head>
+
+<body>
+
+    
+    
+    <div class="wp-singular page-template page-template- page-template-templates page-template-pages page-template-listings page-template-templatespageslistings-php page page-id-4920 wp-theme-plot-bella body page-events" data-plot-customizer-texture-overlay-background-gradient="" data-plot-customizer-texture-overlay-alt-background-gradient="" data-plot-customizer-heading-secondary-font-enabled="" data-plot-customizer-heading-accent-font-enabled="" data-plot-customizer-subtitle-font="primary" data-plot-customizer-button-style-preset="solid-punch" data-plot-customizer-button-shape="preset" data-plot-customizer-button-hover-effect="fade" data-plot-customizer-cta-font="primary" data-plot-customizer-navigation-alignment="left" data-plot-customizer-centered-logo-layout="right" data-plot-customizer-navigation-hide-tagline-on-phones="" data-plot-customizer-navigation-font="primary" data-plot-customizer-navigation-type="mobileBurger" data-plot-customizer-burger-menu-display="burgerMenuAllTheTime" data-plot-customizer-header-padding="none" data-plot-customizer-navbar-bottom-edge="plain" data-plot-customizer-navbar-edge-depth="24" data-plot-customizer-header-type="absolute" data-plot-customizer-banner-animation="none" data-plot-customizer-mobile-menu-type="side" data-plot-customizer-mobile-menu-hover-effect="fade" data-plot-customizer-mobile-menu-font="heading" data-plot-customizer-mobile-menu-secondary-font="primary" data-plot-customizer-subnavigation-style="left" data-plot-customizer-form-style-preset="custom" data-plot-customizer-site-overlay-form-style="standard" data-plot-customizer-social-link-style="solid" data-plot-customizer-ticket-list-divider-visibility="true" data-plot-customizer-ticket-day-filters-type="button" data-plot-customizer-ticket-type-filters-type="button" data-plot-customizer-whats-on-listings-pattern="none" data-plot-customizer-whats-on-listings-divider-visibility="true" data-plot-customizer-layout-style="bleed" data-plot-customizer-block-link-layout-type="bottomLeft" data-plot-customizer-block-link-transitions="none" data-plot-customizer-block-link-hover-effects="none" data-plot-customizer-vendor-badge-font="body" data-plot-customizer-vendor-badge-font-style="upperCase" data-plot-customizer-text-lineup-tier-one-font="body" data-plot-customizer-text-lineup-tier-one-font-style="standard" data-plot-customizer-text-lineup-tier-two-font="body" data-plot-customizer-text-lineup-tier-two-font-style="standard" data-plot-customizer-text-lineup-tier-three-font="body" data-plot-customizer-text-lineup-tier-three-font-style="standard" data-plot-customizer-text-lineup-tier-four-font="body" data-plot-customizer-text-lineup-tier-four-font-style="standard" data-plot-customizer-countdown-clock-type="boxed" data-plot-customizer-countdown-clock-font="primary" data-plot-customizer-countdown-clock-label-font="primary" data-plot-customizer-footer-style="three-col" data-plot-customizer-footer-input-type="solid" data-plot-customizer-post-footer-alignment="center"   >
+
+        
+            <!-- Meta Pixel Code --><script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '427203337867119'); fbq('track', 'PageView');</script><noscript> <img height="1" width="1" src="https://www.facebook.com/tr?id=427203337867119&ev=PageView&noscript=1"/></noscript><!-- End Meta Pixel Code -->
+
+        
+            
+            
+            
+        
+
+        <div data-plot-smooth-scroll>
+
+            
+                
+
+<header id="siteMainHeader" >
+	
+	<div class="maxWidth">
+
+		<div class="siteMainHeader__wrap">
+
+			<div class="siteMainHeader__logoAndStrapWrap">
+		
+				<a class="siteMainHeader__logo" href="https://www.dc9.club">
+
+					
+						<img data-plot-site-logo data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/12a3a3ce1143-DC9logotransparentWToutline2_72dpi.png?expires=1793713722&#038;signature=081597016aefbf1c75c13a191dab04dce3f6875180e113d219f7a5102a6233dc" alt="DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004" src="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/e00b7e341bf6c160887fb38795c9fe1d/2600x2600-640w/64ec137a8ae7fc4c/uploads/2024/12/12a3a3ce1143-DC9logotransparentWToutline2_72dpi.png?expires=1797909877&#038;signature=372fee701c3e8685a1833a0b0b8a517ea2725ebbf93d675baf22449dda3ec82b" />
+
+									</a>
+
+				
+			</div>
+
+			
+			<div class="siteMainHeader__desktop-menu">
+				
+				<div class="menu-desktop-navigation-container"><ul id="menu-desktop-navigation" class="mainMenu"><li id="menu-item-10419" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-10419"><a href="https://www.dc9.club/menu/">Menu</a></li>
+<li id="menu-item-6682" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6682"><a href="https://www.dc9.club/contact/">Contact</a></li>
+<li id="menu-item-6436" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6436"><a href="https://www.dc9.club/faqs/">FAQs</a></li>
+<li id="menu-item-6440" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6440"><a href="https://www.dc9.club/levels/">Levels</a></li>
+<li id="menu-item-6439" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6439"><a href="https://www.dc9.club/store/">Store</a></li>
+</ul></div>
+				
+			</div>
+
+			<div class="siteMainHeader__actions">
+				
+				
+				<div class="menuToggle__containerWrap">
+
+					<div class="JS--menuTrigger menuToggle__container">
+
+						<span></span>
+						<span></span>
+						<span></span>
+
+					</div>
+
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+
+</header>
+
+            
+            
+            <div class="siteWrap">
+
+                <main id="mainSiteContent" class="siteMainContent">
+                                            <div data-plot-section-key="group_5cf918e0a43c1" class="banner--textOnly banner standardColourScheme banner--textHorizontalAlign-center">
+
+	<div class="banner__contentWrap" data-plot-into-view-element>
+
+	<div class="maxWidth">
+
+        
+		
+		
+			
+
+			
+                            <h1 class="banner__title" data-original-text="Upcoming Events" data-plot-field-name="banner_title" data-plot-inline-placeholder="Your Page Title" data-plot-hero-title="1" data-plot-hero-title-mode="1" data-plot-hero-use-custom-title="1" data-plot-hero-wp-title="Events" data-plot-hero-custom-title="Upcoming Events">
+                    Upcoming Events                </h1>
+            
+			
+			
+                        
+		
+	</div>
+
+</div>
+
+
+</div>	
+
+
+
+<div class="listingsMain plotPage plot-page" data-plot-section-key="template_listings">
+<div data-listings
+     data-page-id="4920"
+     data-default-view="row"
+     data-show-views="1"
+     data-show-calendar="1"
+     data-show-calendar-images="1"
+     data-show-listing-type-filter="1"
+     data-show-venue-filter="1"
+     data-listing-type="description"
+     data-show-new-tags="1"
+     data-show-listing-tags=""
+     data-listings-per-page="24"
+     data-date-format="D, M j"
+     data-pre-filtered-type=""
+     data-pre-filtered-location=""
+     data-show-pricing=""
+     data-per-row="3"
+     data-calendar-week-start="sunday"
+     data-all-venues-label="All locations"
+     data-all-days-label="All days"
+     data-all-types-label="All types"
+     >
+></div> 
+</div>
+                                                                                                    </main>
+
+                
+                
+                    
+	
+	<section
+		class="footer__partners plotLayout "
+		aria-labelledby="footer-partners-title"	>
+
+		<div class="maxWidth">
+
+			
+				<h3 id="footer-partners-title">We are proud members of</h3>
+
+			
+			
+			<div class="partnersGrid JS--partnersGrid--grid" 
+				 data-autoplay="true" 
+				 data-autoplay-speed="4"	 
+			>
+								
+				
+					
+											<a class="plotHasHoverEffect partnersGrid__partner" href="https://www.nivassoc.org" target="_blank">
+					
+
+						
+    <div class="psLazyLoadFrame" data-has-small-screen-media="0" style="
+                --focal-x: 50%;
+        --focal-y: 50%;
+        --focal-x-small: 50%;
+        --focal-y-small: 50%;
+        "> 
+        <div class="opacityWrap" style="opacity: 1">
+                                        <picture>
+                    
+                        <source width="404" height="380" media="(max-width: 1023px)" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=ea3325aed848d11995809a489dee9609ee3703e2f8ab07f6c0438a7c706f1c5b" sizes="100vw" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200-320w/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=09be783f0847d7c368cc3bb58512d1f8f5d77ddc88173bb3884380b471726062 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=7ef7e31bf4efbf2d9868e50381a920654e225917abeee2b934d8161f39a0d112 404w">
+                        
+                        <source width="404" height="380" media="(min-width: 1024px)" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=ea3325aed848d11995809a489dee9609ee3703e2f8ab07f6c0438a7c706f1c5b" sizes="100vw" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200-320w/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=09be783f0847d7c368cc3bb58512d1f8f5d77ddc88173bb3884380b471726062 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=7ef7e31bf4efbf2d9868e50381a920654e225917abeee2b934d8161f39a0d112 404w">
+
+                                        <img src="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=7ef7e31bf4efbf2d9868e50381a920654e225917abeee2b934d8161f39a0d112" alt="NIVA" width="404" height="380" class="JS--lazyLoad partnersGrid__partnerLogo loaded" data-small-screen-max-width="1023" loading="lazy" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200-320w/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=09be783f0847d7c368cc3bb58512d1f8f5d77ddc88173bb3884380b471726062 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/ec66bfe3a3bf0ad8140dbf23277ec0b8/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=7ef7e31bf4efbf2d9868e50381a920654e225917abeee2b934d8161f39a0d112 404w" sizes="100vw" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC.jpeg?expires=1797909878&amp;signature=ea3325aed848d11995809a489dee9609ee3703e2f8ab07f6c0438a7c706f1c5b" decoding="async">
+                </picture>
+                    </div>
+    </div>
+
+    
+											</a>
+					
+				
+					
+											<a class="plotHasHoverEffect partnersGrid__partner" href="https://dcnightlifecouncil.com" target="_blank">
+					
+
+						
+    <div class="psLazyLoadFrame" data-has-small-screen-media="0" style="
+                --focal-x: 50%;
+        --focal-y: 50%;
+        --focal-x-small: 50%;
+        --focal-y-small: 50%;
+        "> 
+        <div class="opacityWrap" style="opacity: 1">
+                                        <picture>
+                    
+                        <source width="1145" height="1077" media="(max-width: 1023px)" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=04acd330b35506375be7eee253c032630de97dae483ab8b67544017fdb93017c" sizes="100vw" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-320w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=466164f5b4de1b2a42b2d8737f0381c3b43e52756e5496071c30c7f1f2571754 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-640w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=ccbce3407b4bc496893d79bb632e3b31ecdca979b2efbe4eca1f7692d41222af 640w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-960w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=940943e9c5cc657b0cfd12959fe6d05d7162ed0d409be9470df500ebfc1c1600 960w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=db80e40111c2ccfbd38ec3fd195833cddd375f52028baa2f60d6971167ec7c84 1145w">
+                        
+                        <source width="1145" height="1077" media="(min-width: 1024px)" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=04acd330b35506375be7eee253c032630de97dae483ab8b67544017fdb93017c" sizes="100vw" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-320w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=466164f5b4de1b2a42b2d8737f0381c3b43e52756e5496071c30c7f1f2571754 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-640w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=ccbce3407b4bc496893d79bb632e3b31ecdca979b2efbe4eca1f7692d41222af 640w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-960w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=940943e9c5cc657b0cfd12959fe6d05d7162ed0d409be9470df500ebfc1c1600 960w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=db80e40111c2ccfbd38ec3fd195833cddd375f52028baa2f60d6971167ec7c84 1145w">
+
+                                        <img src="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=db80e40111c2ccfbd38ec3fd195833cddd375f52028baa2f60d6971167ec7c84" alt="DCNC" width="1145" height="1077" class="JS--lazyLoad partnersGrid__partnerLogo loaded" data-small-screen-max-width="1023" loading="lazy" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-320w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=466164f5b4de1b2a42b2d8737f0381c3b43e52756e5496071c30c7f1f2571754 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-640w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=ccbce3407b4bc496893d79bb632e3b31ecdca979b2efbe4eca1f7692d41222af 640w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200-960w/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=940943e9c5cc657b0cfd12959fe6d05d7162ed0d409be9470df500ebfc1c1600 960w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/graphic/0cfdeeea077711cb2b0fb37920885c30/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=db80e40111c2ccfbd38ec3fd195833cddd375f52028baa2f60d6971167ec7c84 1145w" sizes="100vw" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2025/02/DCNC1.jpg?expires=1797909878&amp;signature=04acd330b35506375be7eee253c032630de97dae483ab8b67544017fdb93017c" decoding="async">
+                </picture>
+                    </div>
+    </div>
+
+    
+											</a>
+					
+				
+			</div>
+
+		</div>
+
+	</section>
+
+
+
+<footer id="mainSiteFooter" class="smallerFont mainSiteFooter--three-col  " data-plot-media-background="" data-plot-media-background-fallback="" data-plot-media-background-candidates="[]" data-plot-media-background-property="--bg-url" data-plot-media-background-intent="near">
+
+	<div class="maxWidth">
+
+		<div class="footerGrid">
+
+			<div class="footer__detailsWrap">
+
+				
+					<a class="footer__logo" href="https://www.dc9.club/" aria-label="Go to DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004 homepage">
+
+						
+							
+    <div class="psLazyLoadFrame" data-has-small-screen-media="0" style="
+                --focal-x: 50%;
+        --focal-y: 50%;
+        --focal-x-small: 50%;
+        --focal-y-small: 50%;
+        "> 
+        <div class="opacityWrap" style="opacity: 1">
+                                        <picture>
+                    
+                        <source width="1200" height="857" media="(max-width: 1023px)" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=37bb53502e3460e41eef378cec2c2256d64ae10fc6ed8fd462d8a0e2a930fff4" sizes="100vw" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-320w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=3e2206ac2b0411a5baa9d06c979bf0a3b488dc8f87c0c0d7e94d7a9b908d74a9 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-640w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=50dc2b66d5f57c43e882946cd56261c0711a36edd9e0ee566ba0d3a664bbfcf7 640w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-960w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=b787252785f96fae9e550cb96f147b9f40f5bb8b36218d3a3727b3e522ccc549 960w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=da028456c7c9bc65a51a5ab1e7e13547e6fb9cc20dd5e075fbd29f3b9c72b4c6 1200w">
+                        
+                        <source width="1200" height="857" media="(min-width: 1024px)" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=37bb53502e3460e41eef378cec2c2256d64ae10fc6ed8fd462d8a0e2a930fff4" sizes="100vw" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-320w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=3e2206ac2b0411a5baa9d06c979bf0a3b488dc8f87c0c0d7e94d7a9b908d74a9 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-640w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=50dc2b66d5f57c43e882946cd56261c0711a36edd9e0ee566ba0d3a664bbfcf7 640w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-960w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=b787252785f96fae9e550cb96f147b9f40f5bb8b36218d3a3727b3e522ccc549 960w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=da028456c7c9bc65a51a5ab1e7e13547e6fb9cc20dd5e075fbd29f3b9c72b4c6 1200w">
+
+                                        <img src="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=da028456c7c9bc65a51a5ab1e7e13547e6fb9cc20dd5e075fbd29f3b9c72b4c6" alt="" width="1200" height="857" class="JS--lazyLoad  loaded" data-small-screen-max-width="1023" loading="lazy" srcset="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-320w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=3e2206ac2b0411a5baa9d06c979bf0a3b488dc8f87c0c0d7e94d7a9b908d74a9 320w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-640w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=50dc2b66d5f57c43e882946cd56261c0711a36edd9e0ee566ba0d3a664bbfcf7 640w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200-960w/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=b787252785f96fae9e550cb96f147b9f40f5bb8b36218d3a3727b3e522ccc549 960w, https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/47df2b7d563556d8a5c058db30f9e6f8/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=da028456c7c9bc65a51a5ab1e7e13547e6fb9cc20dd5e075fbd29f3b9c72b4c6 1200w" sizes="100vw" data-plot-media-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/1200x1200/64ec137a8ae7fc4c/uploads/2024/12/DC9logotransparentWToutline2_72dpi.png?expires=1797909878&amp;signature=37bb53502e3460e41eef378cec2c2256d64ae10fc6ed8fd462d8a0e2a930fff4" decoding="async">
+                </picture>
+                    </div>
+    </div>
+
+    
+						
+					</a>
+
+				
+				
+					<div class="footer__message">
+						1940 9th St NW<br />
+Washington, DC 20001<br />
+<br />
+Phone: 202-483-5000<br />
+info@dc9.club<br />
+HAVE A QUESTION? <a href="sms:12024835000" style="color: red">TEXT US</a><br />
+<br />
+Hours:<br />
+Sun | 5pm-1am<br />
+Mon | 5pm-1am (when there is a show)<br />
+Tue – Thu | 5pm-1am<br />
+Fri | 5pm-3am<br />
+Sat | 3pm-3am					</div>
+
+				
+				<div class="plotCredits plotCredits--threeCol ">
+
+					Venue site <a href="https://builtwithplot.com">built with Plot</a>
+					
+				</div>
+
+			</div>
+
+			<div class="footer__menuWrap">
+
+				
+			</div>
+
+			<div class="footer__contactWrap">
+
+				
+			        <div class="footer__newsletterSignup " id="footer__newsletterSignup">
+
+			            
+			                <p class="newsletterSignup__heading">Sign up to the newsletter</p>
+
+			            
+						
+							<div class="wpforms-container " id="wpforms-381"><form id="wpforms-form-381" class="wpforms-validate wpforms-form wpforms-ajax-form" data-formid="381" method="post" enctype="multipart/form-data" action="/events/" data-token="c6d3037b588097a0ac5dbe526da2716e" data-token-time="1797823478"><noscript class="wpforms-error-noscript">Please enable JavaScript in your browser to complete this form.</noscript><div class="wpforms-field-container"><div id="wpforms-381-field_12-container" class="wpforms-field wpforms-field-email" data-field-id="12"><label class="wpforms-field-label wpforms-label-hide" for="wpforms-381-field_12">Email <span class="wpforms-required-label">*</span></label><input type="email" id="wpforms-381-field_12" class="wpforms-field-medium wpforms-field-required" name="wpforms[fields][12]" placeholder="myname@email.com" spellcheck="false" required></div></div><!-- .wpforms-field-container --><div class="wpforms-field wpforms-field-hp"><label for="wpforms-381-field-hp" class="wpforms-field-label">Name</label><input type="text" name="wpforms[hp]" id="wpforms-381-field-hp" class="wpforms-field-medium"></div><div class="wpforms-submit-container" ><input type="hidden" name="wpforms[id]" value="381"><input type="hidden" name="page_title" value="Events"><input type="hidden" name="page_url" value="https://www.dc9.club/events/"><input type="hidden" name="url_referer" value=""><input type="hidden" name="page_id" value="7699"><input type="hidden" name="wpforms[post_id]" value="7699"><button type="submit" name="wpforms[submit]" id="wpforms-submit-381" class="wpforms-submit" data-alt-text="Sending..." data-submit-text="Submit" aria-live="assertive" value="wpforms-submit">Submit</button><img src="https://www.dc9.club/wp-content/plugins/wpforms/assets/images/submit-spin.svg" class="wpforms-submit-spinner" style="display: none;" width="26" height="26" alt="Loading"></div></form></div>  <!-- .wpforms-container -->
+						
+			        </div>
+
+			    
+				
+	<div class="sitewideSocialLinks">
+
+		
+		
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/dc9club" aria-label="Open Instagram link in a new tab">
+						<span class="screen-reader-text">Open Instagram link in a new tab</span>
+						<svg aria-hidden="true" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<path d="M42.1499 0.715027H15.3087C7.08075 0.715027 0.343018 7.59207 0.343018 15.9973V42.201C0.343018 50.6063 7.07653 57.4834 15.3087 57.4834H42.1499C50.3821 57.4834 57.1156 50.6063 57.1156 42.201V15.9973C57.1156 7.59207 50.3821 0.715027 42.1499 0.715027ZM52.0327 41.8253C52.0327 47.6427 47.3721 52.4047 41.6728 52.4047H15.7858C10.0866 52.4047 5.42588 47.6427 5.42588 41.8253V16.3773C5.42588 10.5599 10.0866 5.79788 15.7858 5.79788H41.6728C47.3721 5.79788 52.0327 10.5599 52.0327 16.3773V41.8253Z" fill="white"/>
+	<path d="M28.7251 14.5282C20.8433 14.5282 14.4518 21.0549 14.4518 29.1055C14.4518 37.1562 20.8433 43.6828 28.7251 43.6828C36.6069 43.6828 42.9985 37.1562 42.9985 29.1055C42.9985 21.0549 36.6111 14.5282 28.7251 14.5282ZM28.7251 38.5071C23.638 38.5071 19.5177 34.2981 19.5177 29.1013C19.5177 23.9087 23.6423 19.6955 28.7251 19.6955C33.8122 19.6955 37.9325 23.9045 37.9325 29.1013C37.9367 34.2981 33.8122 38.5071 28.7251 38.5071Z" fill="white"/>
+	<path d="M43.7668 17.0359C45.5458 17.0359 46.9879 15.5616 46.9879 13.743C46.9879 11.9244 45.5458 10.4501 43.7668 10.4501C41.9878 10.4501 40.5457 11.9244 40.5457 13.743C40.5457 15.5616 41.9878 17.0359 43.7668 17.0359Z" fill="white"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">IG</span>
+						<span class="socialLink__words" aria-hidden="true">Instagram</span>
+					</a>
+
+											<span class="socialLink__sep" aria-hidden="true">/ </span>
+					
+				</div>
+
+			
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@dc9club" aria-label="Open TikTok link in a new tab">
+						<span class="screen-reader-text">Open TikTok link in a new tab</span>
+						<svg 
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg" 
+    viewBox="0 0 2859 3333" 
+    shape-rendering="geometricPrecision" 
+    text-rendering="geometricPrecision" 
+    image-rendering="optimizeQuality" 
+    fill-rule="evenodd" 
+    clip-rule="evenodd">
+    <path d="M2081 0c55 473 319 755 778 785v532c-266 26-499-61-770-225v995c0 1264-1378 1659-1932 753-356-583-138-1606 1004-1647v561c-87 14-180 36-265 65-254 86-398 247-358 531 77 544 1075 705 992-358V1h551z"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">TT</span>
+						<span class="socialLink__words" aria-hidden="true">TikTok</span>
+					</a>
+
+											<span class="socialLink__sep" aria-hidden="true">/ </span>
+					
+				</div>
+
+			
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/dc9club" aria-label="Open Facebook link in a new tab">
+						<span class="screen-reader-text">Open Facebook link in a new tab</span>
+						<svg aria-hidden="true" viewBox="0 0 26 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<path d="M18.5714 10.7967H26V0H17.4477C5.33983 0 5.6229 9.46216 5.6229 10.8757V18.0014H0V28.8022H5.6229C5.6229 40.6507 5.6229 54 5.6229 54H16.7143C16.7143 54 16.7143 40.4137 16.7143 28.8022H24.1429L26 18.0014H16.7143V12.5968C16.7143 11.4161 17.4091 10.7967 18.5714 10.7967Z" fill="white"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">FB</span>
+						<span class="socialLink__words" aria-hidden="true">Facebook</span>
+					</a>
+
+											<span class="socialLink__sep" aria-hidden="true">/ </span>
+					
+				</div>
+
+			
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://x.com/dc9club" aria-label="Open X link in a new tab">
+						<span class="screen-reader-text">Open X link in a new tab</span>
+						<svg aria-hidden="true" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+	 viewBox="0 0 1200 1227"  xml:space="preserve">
+<path class="st0" d="M689.6,539.5l350.7-407.6h-83.1L652.7,485.8L409.5,131.8H129l367.8,535.2L129,1094.5h83.1l321.6-373.8
+	l256.8,373.8H1071L689.6,539.5L689.6,539.5z M575.8,671.8l-37.3-53.3L242,194.4h127.6L609,536.6l37.3,53.3l311,444.9H829.6
+	L575.8,671.8L575.8,671.8z"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">X</span>
+						<span class="socialLink__words" aria-hidden="true">X</span>
+					</a>
+
+					
+				</div>
+
+			
+		
+	</div>
+
+
+				<div class="plotCredits plotCredits--oneCol">
+
+					Venue site <a href="https://builtwithplot.com">built with Plot</a>
+					
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+</footer>
+
+
+
+                
+                <!--
+
+                <div id="dice-event-list-widget"></div>
+    <script src="https://widgets.dice.fm/dice-event-list-widget.js" type="text/javascript"></script>
+
+                -->
+
+
+            </div>
+
+        </div>
+
+        
+            
+            
+
+            
+<nav id="burgerMenu" class="JS--burgerMenu  withBg" data-plot-media-background="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/media-v2/photo/1b67a8d923a791f404abf96a47c9ef08/2600x2600/64ec137a8ae7fc4c/uploads/2024/12/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=9e206e10e4a895c183a58f0f7f9a373d81b0e3170d5e7e1509525d3dcbfc4df2" data-plot-media-background-fallback="https://plot-prod-64ec137a8ae7fc4c.b-cdn.net/64ec137a8ae7fc4c/uploads/2024/12/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1793713722&amp;signature=46ddfce5062fd142ebcff7c8983e1f37bbc88d8095541972a76671b60010f6b7" data-plot-media-background-candidates="{&quot;320&quot;:&quot;https:\/\/plot-prod-64ec137a8ae7fc4c.b-cdn.net\/media-v2\/photo\/1b67a8d923a791f404abf96a47c9ef08\/2600x2600-320w\/64ec137a8ae7fc4c\/uploads\/2024\/12\/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=8a5661d6c4ac34a659a73a32643428521e2f407e403c30bc430d543790dabfe8&quot;,&quot;640&quot;:&quot;https:\/\/plot-prod-64ec137a8ae7fc4c.b-cdn.net\/media-v2\/photo\/1b67a8d923a791f404abf96a47c9ef08\/2600x2600-640w\/64ec137a8ae7fc4c\/uploads\/2024\/12\/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=2cc33f3e663cd66edcf9b5367d4494cbe1fae66fdc3b09e1fd7b00e017bf0d04&quot;,&quot;960&quot;:&quot;https:\/\/plot-prod-64ec137a8ae7fc4c.b-cdn.net\/media-v2\/photo\/1b67a8d923a791f404abf96a47c9ef08\/2600x2600-960w\/64ec137a8ae7fc4c\/uploads\/2024\/12\/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=cdbd418d6ac8d796c43fae7a1774d41b34022299143c5f927bf8182596a0488f&quot;,&quot;1300&quot;:&quot;https:\/\/plot-prod-64ec137a8ae7fc4c.b-cdn.net\/media-v2\/photo\/1b67a8d923a791f404abf96a47c9ef08\/2600x2600-1300w\/64ec137a8ae7fc4c\/uploads\/2024\/12\/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=8e66aaba7de8570a4ea6658e2e25db7b4a2bbea841c135ac27dd4a85fe7ecef7&quot;,&quot;1920&quot;:&quot;https:\/\/plot-prod-64ec137a8ae7fc4c.b-cdn.net\/media-v2\/photo\/1b67a8d923a791f404abf96a47c9ef08\/2600x2600-1920w\/64ec137a8ae7fc4c\/uploads\/2024\/12\/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=03607a26cfa40b01cf5c863d4550f35b8e877781346b7ea6c86032275bfb531e&quot;,&quot;2600&quot;:&quot;https:\/\/plot-prod-64ec137a8ae7fc4c.b-cdn.net\/media-v2\/photo\/1b67a8d923a791f404abf96a47c9ef08\/2600x2600-2600w\/64ec137a8ae7fc4c\/uploads\/2024\/12\/DC9_Misc_140504-087-copy-800x534-1.jpg?expires=1797909878&amp;signature=2e4ff2da292481f77c6063423b199a117252e24209734686be226f8019593920&quot;}" data-plot-media-background-property="--bg-url" data-plot-media-background-intent="interaction" aria-label="Menu" aria-hidden="true" inert>
+
+	<div class="JS--menuTrigger closeBurgerMenu">
+		
+		<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+			 viewBox="0 0 37 36" xml:space="preserve">
+
+			<rect x="16.7" y="-5.5" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -7.1881 18.4038)" class="st0" width="3.7" height="46.8"/>
+			<rect x="-4.8" y="16" transform="matrix(0.7071 -0.7071 0.7071 0.7071 -7.1879 18.4038)" class="st0" width="46.8" height="3.7"/>
+			
+		</svg>
+
+
+	</div>
+
+	<div class="burgerMenu__scrollWrap">
+
+		<div class="burgerMenu__menuWrap maxWidth">
+
+
+			<div class="menu-popup-menu-container"><ul id="menu-popup-menu" class="burgerMenu"><li id="menu-item-6442" class="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4920 current_page_item menu-item-6442"><a href="https://www.dc9.club/events/" aria-current="page">Events</a></li>
+<li id="menu-item-10418" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-10418"><a href="https://www.dc9.club/menu/">Menu</a></li>
+<li id="menu-item-6443" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6443"><a href="https://www.dc9.club/faqs/">FAQs</a></li>
+<li id="menu-item-6446" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6446"><a href="https://www.dc9.club/store/">Store</a></li>
+<li id="menu-item-6445" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6445"><a href="https://www.dc9.club/contact/">Contact</a></li>
+<li id="menu-item-6447" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6447"><a href="https://www.dc9.club/levels/">Levels</a></li>
+<li id="menu-item-5743" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-5743"><a href="https://www.dc9.club/">Home</a></li>
+</ul></div>
+			<div class="secondaryMenuWrap">
+
+				
+				
+					<div class="burgerMenu__socialLinks">
+
+						
+	<div class="sitewideSocialLinks">
+
+		
+		
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/dc9club" aria-label="Open Instagram link in a new tab">
+						<span class="screen-reader-text">Open Instagram link in a new tab</span>
+						<svg aria-hidden="true" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<path d="M42.1499 0.715027H15.3087C7.08075 0.715027 0.343018 7.59207 0.343018 15.9973V42.201C0.343018 50.6063 7.07653 57.4834 15.3087 57.4834H42.1499C50.3821 57.4834 57.1156 50.6063 57.1156 42.201V15.9973C57.1156 7.59207 50.3821 0.715027 42.1499 0.715027ZM52.0327 41.8253C52.0327 47.6427 47.3721 52.4047 41.6728 52.4047H15.7858C10.0866 52.4047 5.42588 47.6427 5.42588 41.8253V16.3773C5.42588 10.5599 10.0866 5.79788 15.7858 5.79788H41.6728C47.3721 5.79788 52.0327 10.5599 52.0327 16.3773V41.8253Z" fill="white"/>
+	<path d="M28.7251 14.5282C20.8433 14.5282 14.4518 21.0549 14.4518 29.1055C14.4518 37.1562 20.8433 43.6828 28.7251 43.6828C36.6069 43.6828 42.9985 37.1562 42.9985 29.1055C42.9985 21.0549 36.6111 14.5282 28.7251 14.5282ZM28.7251 38.5071C23.638 38.5071 19.5177 34.2981 19.5177 29.1013C19.5177 23.9087 23.6423 19.6955 28.7251 19.6955C33.8122 19.6955 37.9325 23.9045 37.9325 29.1013C37.9367 34.2981 33.8122 38.5071 28.7251 38.5071Z" fill="white"/>
+	<path d="M43.7668 17.0359C45.5458 17.0359 46.9879 15.5616 46.9879 13.743C46.9879 11.9244 45.5458 10.4501 43.7668 10.4501C41.9878 10.4501 40.5457 11.9244 40.5457 13.743C40.5457 15.5616 41.9878 17.0359 43.7668 17.0359Z" fill="white"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">IG</span>
+						<span class="socialLink__words" aria-hidden="true">Instagram</span>
+					</a>
+
+											<span class="socialLink__sep" aria-hidden="true">/ </span>
+					
+				</div>
+
+			
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@dc9club" aria-label="Open TikTok link in a new tab">
+						<span class="screen-reader-text">Open TikTok link in a new tab</span>
+						<svg 
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg" 
+    viewBox="0 0 2859 3333" 
+    shape-rendering="geometricPrecision" 
+    text-rendering="geometricPrecision" 
+    image-rendering="optimizeQuality" 
+    fill-rule="evenodd" 
+    clip-rule="evenodd">
+    <path d="M2081 0c55 473 319 755 778 785v532c-266 26-499-61-770-225v995c0 1264-1378 1659-1932 753-356-583-138-1606 1004-1647v561c-87 14-180 36-265 65-254 86-398 247-358 531 77 544 1075 705 992-358V1h551z"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">TT</span>
+						<span class="socialLink__words" aria-hidden="true">TikTok</span>
+					</a>
+
+											<span class="socialLink__sep" aria-hidden="true">/ </span>
+					
+				</div>
+
+			
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/dc9club" aria-label="Open Facebook link in a new tab">
+						<span class="screen-reader-text">Open Facebook link in a new tab</span>
+						<svg aria-hidden="true" viewBox="0 0 26 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<path d="M18.5714 10.7967H26V0H17.4477C5.33983 0 5.6229 9.46216 5.6229 10.8757V18.0014H0V28.8022H5.6229C5.6229 40.6507 5.6229 54 5.6229 54H16.7143C16.7143 54 16.7143 40.4137 16.7143 28.8022H24.1429L26 18.0014H16.7143V12.5968C16.7143 11.4161 17.4091 10.7967 18.5714 10.7967Z" fill="white"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">FB</span>
+						<span class="socialLink__words" aria-hidden="true">Facebook</span>
+					</a>
+
+											<span class="socialLink__sep" aria-hidden="true">/ </span>
+					
+				</div>
+
+			
+		
+							
+				<div class="socialLinkWrap">
+
+
+					<a class="socialLink" target="_blank" rel="noopener noreferrer" href="https://x.com/dc9club" aria-label="Open X link in a new tab">
+						<span class="screen-reader-text">Open X link in a new tab</span>
+						<svg aria-hidden="true" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+	 viewBox="0 0 1200 1227"  xml:space="preserve">
+<path class="st0" d="M689.6,539.5l350.7-407.6h-83.1L652.7,485.8L409.5,131.8H129l367.8,535.2L129,1094.5h83.1l321.6-373.8
+	l256.8,373.8H1071L689.6,539.5L689.6,539.5z M575.8,671.8l-37.3-53.3L242,194.4h127.6L609,536.6l37.3,53.3l311,444.9H829.6
+	L575.8,671.8L575.8,671.8z"/>
+</svg>
+						<span class="socialLink__text" aria-hidden="true">X</span>
+						<span class="socialLink__words" aria-hidden="true">X</span>
+					</a>
+
+					
+				</div>
+
+			
+		
+	</div>
+
+
+					</div>
+
+				
+			</div>
+
+		</div>
+
+	</div>
+
+</nav>
+
+        
+        <div class="JS--plotModalWrap plotModalWrap JS--closePlotModal">
+
+	<div class="JS--plotModal plotModal altColourScheme">
+
+		<button type="button" class="JS--closePlotModal closePlotModal" aria-label="Close">
+			<span class="closePlotModal__label">Close</span>
+			<span class="closePlotModal__icon" aria-hidden="true"></span>
+		</button>
+
+		<div class="JS--plotModalReplaceContents plotModalReplaceContents"></div>
+
+		<div class="JS--plotModalControls plotModalControls hidden">
+
+		<button type="button" class="JS--plotModalControls__back plotModalControls__back plotModalNavigation" aria-label="Previous image">
+
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+					<path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+
+		</button>
+		<button type="button" class="JS--plotModalControls__next plotModalControls__next plotModalNavigation" aria-label="Next image">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+					<path d="M9.5 6L15.5 12L9.5 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+		</button>
+
+		</div>
+
+	</div>
+
+</div>
+
+        
+            
+
+        
+        <div class="siteOverlay JS--menuTrigger"></div>
+
+        <script>
+    var temp_dir    = "https://www.dc9.club/wp-content/themes/plot-bella";
+    var au          = "https://www.dc9.club/wp-admin/admin-ajax.php";
+		var plotConsentSettings = window.plotConsentSettings || {"enabled":false,"cookieName":"plot_cookie_consent","cookieTtlDays":180,"state":{"has_choice":false,"essential":true,"analytics":false,"marketing":false},"title":"Your privacy","body":"We use essential cookies to make this site work. With your permission, we will also load analytics and marketing tools configured for this site.","privacyUrl":""};
+		var plotFavouritesSettings = {"enabled":false,"fanModalAvailable":true,"ajaxUrl":"https:\/\/www.dc9.club\/wp-admin\/admin-ajax.php","nonce":"8fe4292fee","siteName":"DC9 Nightclub | Bar, Music Venue and Dance Space est. 2004","enabledItemTypes":[],"skipModal":false,"collectName":true,"collectEmail":true,"collectPhone":true,"favouriteModalTitleTemplate":"To stay up to date with {{item_name}} please give us your details","favouriteModalBodyText":"","favouriteModalSubmitText":"Join the list","generalModalTitleTemplate":"Stay in the loop with {{site_name}} by sharing your details","generalModalBodyText":"","generalModalSubmitText":"Join the list","requireConsent":true,"consentLabel":"I agree to receive updates by email and\/or phone. I understand I can unsubscribe at any time.","consentErrorText":"Please agree before submitting your details.","privacyPolicyUrl":"","privacyPolicyLabel":"Privacy policy","thanksText":"Thanks for signing up! You're all set.","pageThanksText":"Thanks for submitting. You can keep adding favourites here and we will help you stay up to date.","toastText":"Favourite added!","toastLinkText":"View favourites","favouritesLabel":"Favourites","actionLabel":"Favourites","favouritesPageUrl":"https:\/\/www.dc9.club\/favourites\/","contactMinFillSeconds":3};
+		var plotSignalsSettings = {"enabled":true,"ajaxUrl":"https:\/\/www.dc9.club\/wp-admin\/admin-ajax.php","nonce":"44459f63da","pagePostId":4920,"pageTitle":"Events","pagePath":"\/events\/","currentObjectType":"page","currentObjectId":4920,"currentObjectTitle":"Events","fanModalDisplayMode":"never","fanModalExitIntent":false,"fanModalPageViewsEnabled":false,"fanModalPageViewThreshold":3,"visitorRecognitionMonths":13,"ingestion":{"url":"\/plot-signals-ingest","token":"eyJ2IjoxLCJ0ZW5hbnRfaWQiOjQ3OCwic2l0ZV9pZCI6NTAyLCJ0ZW5hbnRfa2V5Ijoic2l0ZS01MDIiLCJob3N0Ijoid3d3LmRjOS5jbHViIiwiaXNzdWVkIjoxNzk3ODIzNDc4LCJleHBpcmVzIjoxNzk3ODMwNjc4LCJub25jZSI6IjQ0NDU5ZjYzZGEiLCJjb25zZW50X21vZGUiOiJzaXRlX2Rpc2FibGVkIn0.228516b14a714ff09f64c081f1b4e62e47b18ddd4a007db8711132535d8d29397535cad2364e40b287a01b23e900e30f2f12023d97cff33adaca393c50c3031ab6e803733506f02a99aedacb66171c55765721a417e1452944125f2627fa4189e0b2d7c405381e5f5383f7f80905c688aed1e4c25fffaddf86422210cb19eeac2f8f85b36720b4c6fa9fe6dd1ef05f823bf63012819b812b3a9e0ca5655498b49118f7ef5bf58129fd295e2f0e52c49a9b4c87d0015081304f34dbe0fadec5db4ec7c0613461e771fa49bb89da3c102dcb2518ed8a9fa375a3c0a6a45751e7b23541848152d0a7e1d2669073580671dfc4999ad32318113a72c820c5cb6decaa","expires":1797830678,"types":["page_view","content_view"]}};
+</script> 
+
+
+
+
+<script>// Loop through all .listings-buttonWrap elements
+document.querySelectorAll('.listings-buttonWrap').forEach(buttonWrap => {
+    const anchor = buttonWrap.querySelector('a[href*="eventbrite"]'); // Check if anchor has 'eventbrite' in href
+
+    if (anchor) {
+        const eventbriteHref = anchor.getAttribute('href'); // Get the original href
+        const secondaryButton = buttonWrap.querySelector('.plotButton--secondary'); // Find adjacent .plotButton--secondary
+
+        if (secondaryButton) {
+            secondaryButton.setAttribute('href', eventbriteHref); // Set href on the secondary button
+        }
+    }
+});
+</script>
+
+<a
+	href="#"
+	class="JS--plotFavouritesModalTrigger hidden"
+	data-plot-modal
+	data-plot-modal-contents="plotFavouritesContact"
+></a>
+
+<div class="JS--plotModalContents plotModalContents" data-plot-modal-contents="plotFavouritesContact">
+	<div class="JS--plotFavouritesFormScope JS--plotFavouritesModalScope">
+		<h3 class="plotFavouritesModal__title JS--plotFavouritesModalTitle"></h3>
+		<div class="plotFavouritesModal__body JS--plotFavouritesModalBody"></div>
+						<form class="plotFavouritesModal__form plotFanModal__form JS--plotFavouritesModalForm JS--plotFanModalForm plotFavouritesStyledForm plotForm" novalidate data-plot-form="1">
+			<input type="hidden" name="rendered_at" value="" />
+			<div class="plotFavouritesModal__honeypot hidden" aria-hidden="true">
+				<label for="plotFavouritesCompany">Company</label>
+				<input type="text" id="plotFavouritesCompany" name="company" tabindex="-1" autocomplete="off" />
+			</div>
+			<div class="plotForm__fields">
+				<div class="plotFavouritesModal__field JS--plotFavouritesFieldName plotForm__field plotForm__field--text">
+					<label class="plotForm__label" for="plotFavouritesName">Name</label>
+					<input type="text" id="plotFavouritesName" name="name" autocomplete="name" placeholder="Your name" />
+					<label class="plotForm__fieldError JS--plotFavouritesFieldError JS--plotFavouritesFieldError--name hidden"></label>
+				</div>
+				<div class="plotFavouritesModal__field JS--plotFavouritesFieldEmail plotForm__field plotForm__field--email">
+					<label class="plotForm__label" for="plotFavouritesEmail">Email</label>
+					<input type="email" id="plotFavouritesEmail" name="email" autocomplete="email" placeholder="you@example.com" />
+					<label class="plotForm__fieldError JS--plotFavouritesFieldError JS--plotFavouritesFieldError--email hidden"></label>
+				</div>
+				<div class="plotFavouritesModal__field JS--plotFavouritesFieldPhone plotForm__field plotForm__field--phone">
+					<label class="plotForm__label" for="plotFavouritesPhone">Phone</label>
+					<input type="tel" id="plotFavouritesPhone" name="phone" class="plotFormsPhoneInput" autocomplete="tel" inputmode="tel" data-plot-phone-field="1" data-plot-phone-country="GB" />
+					<label class="plotForm__fieldError JS--plotFavouritesFieldError JS--plotFavouritesFieldError--phone hidden"></label>
+				</div>
+				<div class="plotFavouritesModal__field JS--plotFavouritesFieldConsent plotForm__field plotForm__field--consent">
+					<ul class="plotForm__choices plotFavouritesModal__choices">
+						<li class="plotForm__choiceItem plotFavouritesModal__checkboxRow">
+						<input type="checkbox" id="plotFavouritesConsent" name="marketing_consent" value="1" />
+						<label class="plotForm__choice plotFavouritesModal__checkboxLabel" for="plotFavouritesConsent">
+							<span class="JS--plotFavouritesConsentLabel">I agree to receive updates by email and/or phone. I understand I can unsubscribe at any time.</span>
+						</label>
+												</li>
+					</ul>
+					<label class="plotForm__fieldError JS--plotFavouritesFieldError JS--plotFavouritesFieldError--consent hidden"></label>
+				</div>
+			</div>
+			<div class="plotFavouritesModal__error plotForm__status plotForm__status--error JS--plotFavouritesModalError hidden" aria-live="polite"></div>
+			<div class="plotForm__submit plotFavouritesSubmitContainer">
+				<button type="submit" class="plotButton plotForm__submitButton plotFavouritesSubmit JS--plotFavouritesModalSubmit">Save Details</button>
+			</div>
+		</form>
+				<div class="plotFavouritesModal__success plotForm__confirmation JS--plotFavouritesModalSuccess hidden"></div>
+	</div>
+</div>
+
+    </div>
+
+    <script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/64ec137a8ae7fc4c/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/plot-bella/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="react-js" src="https://www.dc9.club/wp-includes/js/dist/vendor/react.min.js?ver=18.3.1.1"></script>
+<script id="react-dom-js" src="https://www.dc9.club/wp-includes/js/dist/vendor/react-dom.min.js?ver=18.3.1.1"></script>
+<script id="wp-escape-html-js" src="https://www.dc9.club/wp-includes/js/dist/escape-html.min.js?ver=87ebe53e97bba59805a5"></script>
+<script id="wp-element-js" src="https://www.dc9.club/wp-includes/js/dist/element.min.js?ver=4a4370b2b349066fd440"></script>
+<script id="appjs-js" src="https://www.dc9.club/wp-content/themes/plot-bella/build/versioned/880ed3abfcce1da88db42a962eb27b15ea7ab32f/main.js?ver=1797593635"></script>
+<script id="mediaelement-core-js-before">
+var mejsL10n = {"language":"en","strings":{"mejs.download-file":"Download File","mejs.install-flash":"You are using a browser that does not have Flash player enabled or installed. Please turn on your Flash player plugin or download the latest version from https://get.adobe.com/flashplayer/","mejs.fullscreen":"Fullscreen","mejs.play":"Play","mejs.pause":"Pause","mejs.time-slider":"Time Slider","mejs.time-help-text":"Use Left/Right Arrow keys to advance one second, Up/Down arrows to advance ten seconds.","mejs.live-broadcast":"Live Broadcast","mejs.volume-help-text":"Use Up/Down Arrow keys to increase or decrease volume.","mejs.unmute":"Unmute","mejs.mute":"Mute","mejs.volume-slider":"Volume Slider","mejs.video-player":"Video Player","mejs.audio-player":"Audio Player","mejs.captions-subtitles":"Captions/Subtitles","mejs.captions-chapters":"Chapters","mejs.none":"None","mejs.afrikaans":"Afrikaans","mejs.albanian":"Albanian","mejs.arabic":"Arabic","mejs.belarusian":"Belarusian","mejs.bulgarian":"Bulgarian","mejs.catalan":"Catalan","mejs.chinese":"Chinese","mejs.chinese-simplified":"Chinese (Simplified)","mejs.chinese-traditional":"Chinese (Traditional)","mejs.croatian":"Croatian","mejs.czech":"Czech","mejs.danish":"Danish","mejs.dutch":"Dutch","mejs.english":"English","mejs.estonian":"Estonian","mejs.filipino":"Filipino","mejs.finnish":"Finnish","mejs.french":"French","mejs.galician":"Galician","mejs.german":"German","mejs.greek":"Greek","mejs.haitian-creole":"Haitian Creole","mejs.hebrew":"Hebrew","mejs.hindi":"Hindi","mejs.hungarian":"Hungarian","mejs.icelandic":"Icelandic","mejs.indonesian":"Indonesian","mejs.irish":"Irish","mejs.italian":"Italian","mejs.japanese":"Japanese","mejs.korean":"Korean","mejs.latvian":"Latvian","mejs.lithuanian":"Lithuanian","mejs.macedonian":"Macedonian","mejs.malay":"Malay","mejs.maltese":"Maltese","mejs.norwegian":"Norwegian","mejs.persian":"Persian","mejs.polish":"Polish","mejs.portuguese":"Portuguese","mejs.romanian":"Romanian","mejs.russian":"Russian","mejs.serbian":"Serbian","mejs.slovak":"Slovak","mejs.slovenian":"Slovenian","mejs.spanish":"Spanish","mejs.swahili":"Swahili","mejs.swedish":"Swedish","mejs.tagalog":"Tagalog","mejs.thai":"Thai","mejs.turkish":"Turkish","mejs.ukrainian":"Ukrainian","mejs.vietnamese":"Vietnamese","mejs.welsh":"Welsh","mejs.yiddish":"Yiddish"}};
+//# sourceURL=mediaelement-core-js-before
+</script>
+<script id="mediaelement-core-js" src="https://www.dc9.club/wp-includes/js/mediaelement/mediaelement-and-player.min.js?ver=4.2.17"></script>
+<script id="mediaelement-migrate-js" src="https://www.dc9.club/wp-includes/js/mediaelement/mediaelement-migrate.min.js?ver=7.1.5"></script>
+<script id="mediaelement-js-extra">
+var _wpmejsSettings = {"pluginPath":"/wp-includes/js/mediaelement/","classPrefix":"mejs-","stretching":"responsive","audioShortcodeLibrary":"mediaelement","videoShortcodeLibrary":"mediaelement"};
+//# sourceURL=mediaelement-js-extra
+</script>
+<script id="wp-mediaelement-js" src="https://www.dc9.club/wp-includes/js/mediaelement/wp-mediaelement.min.js?ver=7.1.5"></script>
+<script id="plot-hero-scroll-reveal-js" src="https://www.dc9.club/wp-content/themes/plot-bella/modules/hero-scroll-reveal/main.js?ver=1797593635"></script>
+<script id="wpforms-validation-js" src="https://www.dc9.club/wp-content/plugins/wpforms/assets/lib/jquery.validate.min.js?ver=1.21.0"></script>
+<script id="wpforms-mailcheck-js" src="https://www.dc9.club/wp-content/plugins/wpforms/assets/lib/mailcheck.min.js?ver=1.1.2"></script>
+<script id="wpforms-punycode-js" src="https://www.dc9.club/wp-content/plugins/wpforms/assets/lib/punycode.min.js?ver=1.0.0"></script>
+<script id="wpforms-generic-utils-js" src="https://www.dc9.club/wp-content/plugins/wpforms/assets/js/share/utils.min.js?ver=1.10.1"></script>
+<script id="wpforms-js" src="https://www.dc9.club/wp-content/plugins/wpforms/assets/js/frontend/wpforms.min.js?ver=1.10.1"></script>
+<script id="wpforms-address-field-js" src="https://www.dc9.club/wp-content/plugins/wpforms/assets/js/frontend/fields/address.min.js?ver=1.10.1"></script>
+<script type='text/javascript'>
+/* <![CDATA[ */
+var wpforms_settings = {"val_required":"This field is required.","val_email":"Please enter a valid email address.","val_email_suggestion":"Did you mean {suggestion}?","val_email_suggestion_title":"Click to accept this suggestion.","val_email_restricted":"This email address is not allowed.","val_number":"Please enter a valid number.","val_number_positive":"Please enter a valid positive number.","val_minimum_price":"Amount entered is less than the required minimum.","val_confirm":"Field values do not match.","val_checklimit":"You have exceeded the number of allowed selections: {#}.","val_limit_characters":"{count} of {limit} max characters.","val_limit_words":"{count} of {limit} max words.","val_min":"Please enter a value greater than or equal to {0}.","val_max":"Please enter a value less than or equal to {0}.","val_recaptcha_fail_msg":"Google reCAPTCHA verification failed, please try again later.","val_turnstile_fail_msg":"Cloudflare Turnstile verification failed, please try again later.","val_inputmask_incomplete":"Please fill out the field in required format.","uuid_cookie":"1","locale":"en","country":"","country_list_label":"Country list","wpforms_plugin_url":"https:\/\/www.dc9.club\/wp-content\/plugins\/wpforms\/","gdpr":"","ajaxurl":"https:\/\/www.dc9.club\/wp-admin\/admin-ajax.php","mailcheck_enabled":"1","mailcheck_domains":[],"mailcheck_toplevel_domains":["dev"],"is_ssl":"1","currency_code":"USD","currency_thousands":",","currency_decimals":"2","currency_decimal":".","currency_symbol":"$","currency_symbol_pos":"left","val_requiredpayment":"Payment is required.","val_creditcard":"Please enter a valid credit card number.","val_post_max_size":"The total size of the selected files {totalSize} MB exceeds the allowed limit {maxSize} MB.","val_time12h":"Please enter time in 12-hour AM\/PM format (eg 8:45 AM).","val_time24h":"Please enter time in 24-hour format (eg 22:45).","val_time_limit":"Please enter time between {minTime} and {maxTime}.","val_url":"Please enter a valid URL.","val_fileextension":"File type is not allowed.","val_filesize":"File exceeds max size allowed. File was not uploaded.","post_max_size":"67108864","readOnlyDisallowedFields":["captcha","repeater","map","content","divider","hidden","html","entry-preview","pagebreak","layout","payment-total"],"error_updating_token":"Error updating token. Please try again or contact support if the issue persists.","network_error":"Network error or server is unreachable. Check your connection or try again later.","token_cache_lifetime":"86400","hn_data":[],"address_field":{"list_countries_without_states":["GB","DE","CH","NL"]},"val_phone":"Please enter a valid phone number.","val_password_strength":"A stronger password is required. Consider using upper and lower case letters, numbers, and symbols.","entry_preview_iframe_styles":["https:\/\/www.dc9.club\/wp-includes\/js\/tinymce\/skins\/lightgray\/content.min.css?ver=7.1.5","https:\/\/www.dc9.club\/wp-includes\/css\/dashicons.min.css?ver=7.1.5","https:\/\/www.dc9.club\/wp-includes\/js\/tinymce\/skins\/wordpress\/wp-content.css?ver=7.1.5","https:\/\/www.dc9.club\/wp-content\/plugins\/wpforms\/assets\/pro\/css\/fields\/richtext\/editor-content.min.css"]}
+/* ]]> */
+</script>
+
+    
+</body>
+
+</html>
+
