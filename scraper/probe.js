@@ -25,7 +25,7 @@ try {
     const byId = Object.fromEntries(VENUES.map(v => [v.id, v]));
     const groups = new Map();
     for (const [id, url] of extra) groups.set(id, [...(groups.get(id) ?? []), url]);
-    targets = [...groups].map(([id, pages]) => ({ v: { ...byId[id], id: `x-${id}` }, pages }));
+    targets = [...targets, ...groups].map(([id, pages]) => ({ v: { ...byId[id], id: `x-${id}` }, pages }));
   }
 } catch { /* no extra list */ }
 
@@ -36,7 +36,7 @@ for (const { v, pages } of targets) {
       const res = await fetch(page, { headers: { 'user-agent': UA, accept: 'text/html' }, signal: AbortSignal.timeout(30000) });
       status = res.status;
       html = await res.text();
-    } catch (e) { status = e.message.slice(0, 40); }
+    } catch (e) { status = `${e.message} ${e.cause?.code ?? e.cause?.message ?? ''}`.slice(0, 80); }
     await writeFile(new URL(`${v.id}-${i}.html`, OUT), html);
     // Also save a couple of linked event/calendar pages from the first page.
     if (i === 0 && html) {
