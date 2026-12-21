@@ -73,6 +73,11 @@ export function mergeWeek({ previous, results, today, now }) {
     const upcoming = dedupe(found).filter(s => s.date >= today);
     const prevUpcoming = prevShows.filter(s => s.venue === venue.id && s.date >= today);
 
+    if (!upcoming.length && !(venue.pages ?? []).length && !venue.tm) {
+      // No source configured for this venue: nothing to keep.
+      venues[venue.id] = { ok: false, source: null, lastSuccess: null, count: 0, notes };
+      continue;
+    }
     if (!upcoming.length) {
       // Fetch failed or the site changed: keep last week's shows rather than
       // wiping the venue, and flag it in the app as not updated.
@@ -93,7 +98,8 @@ export function mergeWeek({ previous, results, today, now }) {
       ids.add(s.id);
       const old = prevById.get(s.id);
       s.firstSeen = old?.firstSeen ?? now;
-      if (!old) { if (previous) changes.added.push(s.id); }
+      // A venue's first successful read is a baseline, not news.
+      if (!old) { if (prevStatus[venue.id]?.lastSuccess) changes.added.push(s.id); }
       else {
         const diffs = [];
         if (old.time !== s.time) diffs.push({ field: 'time', from: old.time, to: s.time });

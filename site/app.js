@@ -207,6 +207,8 @@ function renderVenueSheet() {
     const li = document.createElement('li');
     const meta = v.unavailable
       ? `<span class="v-meta">${v.area} · Not in the app yet. <a href="${v.url}" target="_blank" rel="noopener">See the venue’s calendar</a></span>`
+      : v.ok === false && !v.lastSuccess
+      ? `<span class="v-meta stale">${v.area} · Couldn’t be read yet. <a href="${v.url}" target="_blank" rel="noopener">See the venue’s calendar</a></span>`
       : v.ok === false
       ? `<span class="v-meta stale">Not updated this week · ${v.count} shows from ${v.lastSuccess ? new Date(v.lastSuccess).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'no successful update yet'}</span>`
       : `<span class="v-meta">${v.area} · ${v.count} upcoming</span>`;

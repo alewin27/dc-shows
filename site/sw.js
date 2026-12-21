@@ -1,6 +1,6 @@
 // Keeps the app working offline. The app shell is cached; listings are
 // fetched fresh when online and fall back to the last copy offline.
-const SHELL = 'dc-shows-shell-v2';
+const SHELL = 'dc-shows-shell-v3';
 const DATA = 'dc-shows-data';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 

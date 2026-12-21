@@ -55,7 +55,7 @@ test('weekly merge finds added, removed and changed shows, and keeps venues that
   const v2 = { id: 'other', name: 'Other' };
   const mk = (id, v, date, time = '20:00', status = 'scheduled') => ({ id, venue: v, title: id, date, time, status, firstSeen: '2026-12-01' });
   const previous = { shows: [mk('a', 'test', '2027-01-01'), mk('b', 'test', '2027-01-02'), mk('c', 'other', '2027-01-03')],
-    venues: { other: { source: 'website', lastSuccess: '2026-12-13' } } };
+    venues: { test: { lastSuccess: '2026-12-13' }, other: { source: 'website', lastSuccess: '2026-12-13' } } };
   const results = [
     { venue, source: 'website', notes: [], shows: [mk('a', 'test', '2027-01-01', '21:00'), mk('d', 'test', '2027-01-05')] },
     { venue: v2, source: null, notes: ['HTTP 403'], shows: [] },
@@ -68,4 +68,11 @@ test('weekly merge finds added, removed and changed shows, and keeps venues that
   assert.equal(venues.other.ok, false);
   assert.equal(venues.other.lastSuccess, '2026-12-13');
   assert.equal(shows.find(s => s.id === 'a').firstSeen, '2026-12-01');
+});
+
+test("a venue's first successful read doesn't count as new shows", () => {
+  const show = { id: 'n', venue: 'test', title: 'n', date: '2027-01-01', time: null, status: 'scheduled' };
+  const { changes } = mergeWeek({ previous: { shows: [], venues: {} },
+    results: [{ venue, source: 'website', notes: [], shows: [show] }], today: '2026-12-20', now: 'x' });
+  assert.deepEqual(changes.added, []);
 });
