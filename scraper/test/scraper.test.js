@@ -29,9 +29,9 @@ test('reads schema.org events from a page', () => {
   assert.equal(shows[2].time, null);
 });
 
-test('music-only venues skip comedy and theater', () => {
+test('music-only venues keep only events marked as music', () => {
   const shows = eventsFromHtml(page, { ...venue, musicOnly: true });
-  assert.deepEqual(shows.map(s => s.title), ['Band & Friends', 'DJ Night']);
+  assert.deepEqual(shows.map(s => s.title), ['Band & Friends']);
 });
 
 test('converts UTC times to Eastern', () => {

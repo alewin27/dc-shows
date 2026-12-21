@@ -7,9 +7,10 @@
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { VENUES } from './venues.js';
-import { fetchJsonLd } from './sources/jsonld.js';
+import { eventsFromHtml } from './sources/jsonld.js';
+import { PARSERS } from './sources/sites.js';
 import { fetchTicketmaster } from './sources/ticketmaster.js';
-import { todayET } from './normalize.js';
+import { todayET, makeShow } from './normalize.js';
 
 const DATA = new URL('../site/data/', import.meta.url);
 const CACHE = new URL('./tm-venue-ids.json', import.meta.url);
@@ -34,16 +35,29 @@ const readJson = async (url, fallback) => {
 
 export async function collectVenue(venue, { tmKey, idCache, fetchText, fetchJson }) {
   const notes = [];
+  // 1. The venue's own website: every listed page, combined.
+  const found = [];
+  for (const page of venue.pages ?? []) {
+    try {
+      const body = await fetchText(page);
+      const shows = venue.parser
+        ? PARSERS[venue.parser](body, page, venue.match).map(r => makeShow(venue, r)).filter(Boolean)
+        : eventsFromHtml(body, venue);
+      notes.push(`${page}: ${shows.length} events`);
+      found.push(...shows);
+    } catch (e) { notes.push(`${page}: ${e.message}`); }
+  }
+  if (found.length) return { shows: found, source: 'website', notes };
+  // 2. Ticketmaster, when a key is configured.
   if (tmKey && venue.tm) {
     try {
       const r = await fetchTicketmaster(venue, tmKey, fetchJson, idCache);
       notes.push(...r.notes);
       if (r.shows.length) return { shows: r.shows, source: 'ticketmaster', notes };
     } catch (e) { notes.push(`ticketmaster: ${e.message}`); }
-  }
-  const r = await fetchJsonLd(venue, fetchText);
-  notes.push(...r.notes);
-  return { shows: r.shows, source: r.shows.length ? 'website' : null, notes };
+  } else if (venue.tm) notes.push('ticketmaster: no API key set');
+  if (!notes.length) notes.push('no source available');
+  return { shows: [], source: null, notes };
 }
 
 // Pure function: merges this week's results with last week's file.
@@ -120,7 +134,12 @@ async function main() {
   }
 
   const { shows, venues, changes } = mergeWeek({ previous, results, today, now });
-  const venueMeta = Object.fromEntries(VENUES.map(v => [v.id, { name: v.name, area: v.area, url: v.url, ...venues[v.id] }]));
+  const venueMeta = Object.fromEntries(VENUES.map(v => [v.id, {
+    name: v.name, area: v.area, url: v.url, ...venues[v.id],
+    // No website reader and no Ticketmaster key: the app says so rather
+    // than calling the venue "not updated".
+    unavailable: !(v.pages ?? []).length && !(tmKey && v.tm),
+  }]));
 
   await mkdir(DATA, { recursive: true });
   await writeFile(new URL('shows.json', DATA), JSON.stringify({ updated: now, venues: venueMeta, shows }, null, 1));
@@ -128,10 +147,11 @@ async function main() {
   await writeFile(CACHE, JSON.stringify(idCache, null, 2));
 
   const ok = Object.values(venues).filter(v => v.ok).length;
-  console.log(`\n${shows.length} upcoming shows; ${ok}/${VENUES.length} venues updated; ` +
+  const possible = Object.values(venueMeta).filter(v => !v.unavailable).length;
+  console.log(`\n${shows.length} upcoming shows; ${ok}/${possible} venues updated (${VENUES.length - possible} have no source); ` +
     `${changes.added.length} added, ${changes.removed.length} removed, ${changes.updated.length} changed.`);
   // Fail the GitHub run (so GitHub emails the owner) if most venues broke.
-  if (ok < VENUES.length / 2) { console.error('Fewer than half the venues updated.'); process.exitCode = 1; }
+  if (ok < possible / 2) { console.error('Fewer than half the venues updated.'); process.exitCode = 1; }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

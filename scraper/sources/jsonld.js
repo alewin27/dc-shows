@@ -4,7 +4,6 @@
 import { makeShow, cleanText } from '../normalize.js';
 
 const EVENT_TYPES = /(^|:)(Event|MusicEvent|Festival|ComedyEvent|TheaterEvent|DanceEvent|SportsEvent|SocialEvent)$/;
-const NON_MUSIC = /(^|:)(ComedyEvent|TheaterEvent|DanceEvent|SportsEvent|ChildrensEvent|EducationEvent|ScreeningEvent)$/;
 
 export function extractJsonLd(html) {
   const blocks = [];
@@ -39,7 +38,8 @@ export function eventsFromHtml(html, venue) {
     for (const n of walk(block)) {
       const t = types(n);
       if (!t.some(x => EVENT_TYPES.test(x)) || !n.startDate) continue;
-      if (venue.musicOnly && t.some(x => NON_MUSIC.test(x))) continue;
+      // At venues that host everything, only events explicitly marked as music count.
+      if (venue.musicOnly && !t.some(x => /(^|:)(MusicEvent|Festival)$/.test(x))) continue;
       const performers = [].concat(n.performer ?? []).map(asText).filter(Boolean).map(cleanText);
       const offer = first(n.offers);
       const show = makeShow(venue, {

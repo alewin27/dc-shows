@@ -72,7 +72,7 @@ function renderHeader() {
   const d = state.data;
   if (!d) { $('#updated').textContent = 'No listings yet'; return; }
   const when = new Date(d.updated).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  const stale = Object.values(d.venues).filter(v => v.ok === false).length;
+  const stale = Object.values(d.venues).filter(v => v.ok === false && !v.unavailable).length;
   $('#updated').textContent = `Updated ${when} · ${d.shows.length.toLocaleString()} shows` + (stale ? ` · ${stale} venue${stale > 1 ? 's' : ''} not updated` : '');
   const ch = latest();
   const newN = visible(d.shows.filter(s => ch.added.includes(s.id))).length;
@@ -205,7 +205,9 @@ function renderVenueSheet() {
   ul.replaceChildren();
   for (const [id, v] of venues) {
     const li = document.createElement('li');
-    const meta = v.ok === false
+    const meta = v.unavailable
+      ? `<span class="v-meta">${v.area} · Not in the app yet. <a href="${v.url}" target="_blank" rel="noopener">See the venue’s calendar</a></span>`
+      : v.ok === false
       ? `<span class="v-meta stale">Not updated this week · ${v.count} shows from ${v.lastSuccess ? new Date(v.lastSuccess).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'no successful update yet'}</span>`
       : `<span class="v-meta">${v.area} · ${v.count} upcoming</span>`;
     li.innerHTML = `<label><input type="checkbox" ${state.hidden.has(id) ? '' : 'checked'}><span class="v-name"></span></label>`;

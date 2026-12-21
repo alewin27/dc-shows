@@ -1,6 +1,1 @@
 # Extra pages for the probe workflow: "<venue-id> <url>" per line.
-comet https://calendar.rediscoverfirebooking.com/cpp-shows/
-unionstage https://www.unionstage.com/
-echostage https://www.echostage.com/all-events/
-pieshop https://www.pieshopdc.com/shows
-songbyrd https://songbyrddc.com/events/

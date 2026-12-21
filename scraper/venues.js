@@ -1,61 +1,56 @@
-// The venues the app covers. Each venue lists the sources tried in order;
-// the first source that returns shows wins.
+// The venues the app covers.
 //
-//   jsonld:       venue calendar pages that embed schema.org Event data
-//   ticketmaster: the Ticketmaster Discovery API (only used when the
-//                 TICKETMASTER_API_KEY secret is set in the repository)
-//
-// `musicOnly` drops non-music events (sports, theater, comedy) at venues
-// that host everything.
+//   pages:   the venue's own listing pages
+//   parser:  which reader in sources/sites.js understands those pages;
+//            without one, the pages' schema.org event data is used
+//   match:   for sites shared by several venues, the venue name to keep
+//   tm:      the venue's name on Ticketmaster. Used when the website gives
+//            nothing and the TICKETMASTER_API_KEY secret is set.
+//   musicOnly: drop sports, theater and comedy at venues that host everything
 
 export const VENUES = [
   { id: '930', name: '9:30 Club', area: 'DC', url: 'https://www.930.com/',
-    pages: ['https://www.930.com/', 'https://www.930.com/events/'],
-    tm: '9:30 Club' },
-  { id: 'anthem', name: 'The Anthem', area: 'DC', url: 'https://www.theanthemdc.com/',
-    pages: ['https://www.theanthemdc.com/', 'https://www.theanthemdc.com/events/'],
-    tm: 'The Anthem' },
+    pages: ['https://www.930.com/'], parser: '930', tm: '9:30 Club' },
+  { id: 'anthem', name: 'The Anthem', area: 'DC', url: 'https://theanthemdc.com/',
+    pages: ['https://theanthemdc.com/'], parser: 'eventCards', tm: 'The Anthem' },
   { id: 'lincoln', name: 'Lincoln Theatre', area: 'DC', url: 'https://www.thelincolndc.com/',
-    pages: ['https://www.thelincolndc.com/', 'https://www.thelincolndc.com/events/'],
-    tm: 'Lincoln Theatre' },
-  { id: 'atlantis', name: 'The Atlantis', area: 'DC', url: 'https://www.theatlantis.com/',
-    pages: ['https://www.theatlantis.com/', 'https://www.theatlantis.com/events/'],
-    tm: 'The Atlantis' },
-  { id: 'blackcat', name: 'Black Cat', area: 'DC', url: 'https://www.blackcatdc.com/',
-    pages: ['https://www.blackcatdc.com/schedule.html', 'https://www.blackcatdc.com/'] },
-  { id: 'dc9', name: 'DC9', area: 'DC', url: 'https://dc9.club/',
-    pages: ['https://dc9.club/', 'https://dc9.club/events/'], tm: 'DC9' },
+    pages: ['https://www.thelincolndc.com/'], parser: 'eventListItems', tm: 'Lincoln Theatre' },
+  { id: 'atlantis', name: 'The Atlantis', area: 'DC', url: 'https://theatlantis.com/',
+    pages: ['https://theatlantis.com/'], parser: 'eventListItems', tm: 'The Atlantis' },
+  { id: 'blackcat', name: 'Black Cat', area: 'DC', url: 'https://www.blackcatdc.com/schedule.html',
+    pages: ['https://www.blackcatdc.com/schedule.html'], parser: 'blackcat' },
+  { id: 'dc9', name: 'DC9', area: 'DC', url: 'https://www.dc9.club/',
+    pages: ['https://www.dc9.club/'], parser: 'dc9' },
   { id: 'unionstage', name: 'Union Stage', area: 'DC', url: 'https://www.unionstage.com/',
-    pages: ['https://www.unionstage.com/', 'https://www.unionstage.com/events/'],
-    tm: 'Union Stage' },
+    pages: ['https://www.unionstage.com/'], parser: 'unionstage', match: 'Union Stage', tm: 'Union Stage' },
   { id: 'pearlstreet', name: 'Pearl Street Warehouse', area: 'DC', url: 'https://www.pearlstreetwarehouse.com/',
-    pages: ['https://www.pearlstreetwarehouse.com/', 'https://www.pearlstreetwarehouse.com/events/'] },
-  { id: 'songbyrd', name: 'Songbyrd', area: 'DC', url: 'https://songbyrddc.com/',
-    pages: ['https://songbyrddc.com/', 'https://songbyrddc.com/events/'] },
-  { id: 'pieshop', name: 'Pie Shop', area: 'DC', url: 'https://www.pieshopdc.com/',
-    pages: ['https://www.pieshopdc.com/', 'https://www.pieshopdc.com/events/'] },
-  { id: 'comet', name: 'Comet Ping Pong', area: 'DC', url: 'https://www.cometpingpong.com/',
-    pages: ['https://www.cometpingpong.com/events', 'https://www.cometpingpong.com/'] },
+    pages: ['https://www.pearlstreetwarehouse.com/'], parser: 'unionstage', match: 'Pearl Street Warehouse' },
+  { id: 'songbyrd', name: 'Songbyrd', area: 'DC', url: 'https://songbyrddc.com/events/',
+    pages: ['https://songbyrddc.com/events/'], parser: 'songbyrd' },
+  { id: 'pieshop', name: 'Pie Shop', area: 'DC', url: 'https://www.pieshopdc.com/shows',
+    pages: ['https://www.pieshopdc.com/shows'], parser: 'pieshop' },
+  { id: 'comet', name: 'Comet Ping Pong', area: 'DC', url: 'https://www.cometpingpong.com/livemusic',
+    pages: ['https://calendar.rediscoverfirebooking.com/cpp-shows/'], parser: 'comet' },
   { id: 'howard', name: 'Howard Theatre', area: 'DC', url: 'https://thehowardtheatre.com/',
-    pages: ['https://thehowardtheatre.com/', 'https://thehowardtheatre.com/events/'],
-    tm: 'The Howard Theatre' },
-  { id: 'echostage', name: 'Echostage', area: 'DC', url: 'https://www.echostage.com/',
-    pages: ['https://www.echostage.com/', 'https://www.echostage.com/events/'],
-    tm: 'Echostage' },
+    pages: ['https://thehowardtheatre.com/'], parser: 'unionstage', match: 'Howard Theatre', tm: 'The Howard Theatre' },
+  { id: 'echostage', name: 'Echostage', area: 'DC', url: 'https://www.echostage.com/all-events/',
+    pages: ['https://www.echostage.com/all-events/', 'https://www.echostage.com/all-events/page/2/',
+            'https://www.echostage.com/all-events/page/3/', 'https://www.echostage.com/all-events/page/4/'], parser: 'echostage', tm: 'Echostage' },
   { id: 'flash', name: 'Flash', area: 'DC', url: 'https://flashdc.com/',
-    pages: ['https://flashdc.com/', 'https://flashdc.com/events/'] },
+    pages: ['https://flashdc.com/'] },
   { id: 'capone', name: 'Capital One Arena', area: 'DC', url: 'https://www.capitalonearena.com/events',
-    pages: ['https://www.capitalonearena.com/events'], tm: 'Capital One Arena', musicOnly: true },
+    // Its website doesn't say which events are concerts, so only Ticketmaster is used.
+    pages: [], tm: 'Capital One Arena', musicOnly: true },
+  // The Kennedy Center's and Wolf Trap's websites refuse automated access.
   { id: 'kennedy', name: 'Kennedy Center', area: 'DC', url: 'https://www.kennedy-center.org/whats-on/',
-    pages: ['https://www.kennedy-center.org/whats-on/explore-by-genre/contemporary/',
-            'https://www.kennedy-center.org/whats-on/'], musicOnly: true },
-  { id: 'bluesalley', name: 'Blues Alley', area: 'DC', url: 'https://www.bluesalley.com/',
-    pages: ['https://www.bluesalley.com/', 'https://www.bluesalley.com/events/'] },
+    pages: [], musicOnly: true },
+  // Blues Alley's calendar is drawn in the browser by a Wix app, so the page holds no listings.
+  { id: 'bluesalley', name: 'Blues Alley', area: 'DC', url: 'https://www.bluesalley.com/events',
+    pages: [] },
   { id: 'wolftrap', name: 'Wolf Trap', area: 'VA', url: 'https://www.wolftrap.org/calendar.aspx',
-    pages: ['https://www.wolftrap.org/calendar.aspx'], tm: 'Wolf Trap', musicOnly: true },
+    pages: [], tm: 'Wolf Trap', musicOnly: true },
   { id: 'fillmore', name: 'The Fillmore Silver Spring', area: 'MD', url: 'https://www.fillmoresilverspring.com/shows',
-    pages: ['https://www.fillmoresilverspring.com/shows'], tm: 'The Fillmore Silver Spring' },
-  { id: 'merriweather', name: 'Merriweather Post Pavilion', area: 'MD', url: 'https://www.merriweathermusic.com/',
-    pages: ['https://www.merriweathermusic.com/', 'https://www.merriweathermusic.com/events/'],
-    tm: 'Merriweather Post Pavilion' },
+    pages: [], tm: 'The Fillmore Silver Spring' },
+  { id: 'merriweather', name: 'Merriweather Post Pavilion', area: 'MD', url: 'https://merriweathermusic.com/',
+    pages: ['https://merriweathermusic.com/'], parser: 'eventCards', tm: 'Merriweather Post Pavilion' },
 ];

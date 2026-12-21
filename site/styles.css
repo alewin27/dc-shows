@@ -121,4 +121,5 @@ main { padding: 4px 12px 40px; max-width: 720px; margin: 0 auto; }
 .venue-list .v-name { flex: 1; font-weight: 600; }
 .venue-list .v-meta { display: block; font-size: 13px; color: var(--muted); font-weight: 400; }
 .venue-list .v-meta.stale { color: var(--warn); }
+.venue-list .v-meta a { color: var(--accent); }
 .fine { color: var(--muted); font-size: 13px; margin: 14px 0 0; }

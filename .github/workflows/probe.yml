@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scraper/probe.js', 'scraper/probe-urls.txt', 'scraper/venues.js', '.github/workflows/probe.yml']
+    paths: ['scraper/probe.js', 'scraper/probe-urls.txt', '.github/workflows/probe.yml']
 
 permissions:
   contents: write
@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
       - run: node scraper/probe.js
       - run: cat probe/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Push to the probe branch
