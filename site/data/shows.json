@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T03:31:11.322Z",
+ "updated": "2026-12-21T03:34:42.270Z",
  "venues": {
   "930": {
    "name": "9:30 Club",
@@ -7,7 +7,7 @@
    "url": "https://www.930.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 76,
    "notes": [
     "https://www.930.com/: 76 events"
@@ -20,7 +20,7 @@
    "url": "https://theanthemdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 38,
    "notes": [
     "https://theanthemdc.com/: 38 events"
@@ -33,7 +33,7 @@
    "url": "https://www.thelincolndc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 25,
    "notes": [
     "https://www.thelincolndc.com/: 27 events"
@@ -46,7 +46,7 @@
    "url": "https://theatlantis.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 75,
    "notes": [
     "https://theatlantis.com/: 76 events"
@@ -59,7 +59,7 @@
    "url": "https://www.blackcatdc.com/schedule.html",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 21,
    "notes": [
     "https://www.blackcatdc.com/schedule.html: 23 events"
@@ -72,7 +72,7 @@
    "url": "https://www.dc9.club/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 11,
    "notes": [
     "https://www.dc9.club/: 11 events"
@@ -99,7 +99,7 @@
    "url": "https://www.pearlstreetwarehouse.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 83,
    "notes": [
     "https://www.pearlstreetwarehouse.com/: 83 events"
@@ -112,7 +112,7 @@
    "url": "https://songbyrddc.com/events/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 69,
    "notes": [
     "https://songbyrddc.com/events/: 69 events"
@@ -125,7 +125,7 @@
    "url": "https://www.pieshopdc.com/shows",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 41,
    "notes": [
     "https://www.pieshopdc.com/shows: 41 events"
@@ -138,7 +138,7 @@
    "url": "https://www.cometpingpong.com/livemusic",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 13,
    "notes": [
     "https://calendar.rediscoverfirebooking.com/cpp-shows/: 13 events"
@@ -151,7 +151,7 @@
    "url": "https://thehowardtheatre.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 54,
    "notes": [
     "https://thehowardtheatre.com/: 59 events"
@@ -164,7 +164,7 @@
    "url": "https://www.echostage.com/all-events/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 25,
    "notes": [
     "https://www.echostage.com/all-events/: 12 events",
@@ -180,7 +180,7 @@
    "url": "https://flashdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 22,
    "notes": [
     "https://flashdc.com/: 22 events"
@@ -258,7 +258,7 @@
    "url": "https://merriweathermusic.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:31:11.322Z",
+   "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 11,
    "notes": [
     "https://merriweathermusic.com/: 11 events"
@@ -361,7 +361,7 @@
   {
    "id": "dc9:2026-12-21:loaded-potato-pop-up",
    "venue": "dc9",
-   "title": "LOADED \u2013 Potato Pop Up",
+   "title": "LOADED – Potato Pop Up",
    "support": null,
    "date": "2026-12-21",
    "time": null,
@@ -374,7 +374,7 @@
   {
    "id": "songbyrd:2026-12-22:shaolin-jazz-can-i-kick-it-ft-batman-returns",
    "venue": "songbyrd",
-   "title": "SHAOLIN JAZZ \u2018CAN I KICK IT\u2019 FT. \u201cBATMAN RETURNS\u201d",
+   "title": "SHAOLIN JAZZ ‘CAN I KICK IT’ FT. “BATMAN RETURNS”",
    "support": "ft. DJ 2 Tone Jones",
    "date": "2026-12-22",
    "time": "19:00",
@@ -388,7 +388,7 @@
    "id": "pieshop:2026-12-23:free-show-meerwolff",
    "venue": "pieshop",
    "title": "(Free Show!) Meerwolff",
-   "support": "More AM Than FM, Pinwheel Daisy, Shagw\u00fcf",
+   "support": "More AM Than FM, Pinwheel Daisy, Shagwüf",
    "date": "2026-12-23",
    "time": "20:00",
    "url": "https://www.pieshopdc.com/shows/free-show-meerwolff-w-more-am-than-fm-pinwheel-daisy-shagwuf-23-dec",
@@ -466,7 +466,7 @@
    "id": "pearlstreet:2026-12-27:wrizzards-the-comeback-show",
    "venue": "pearlstreet",
    "title": "WRIZZARDS: THE COMEBACK SHOW",
-   "support": "Jamie Amor\u00e8",
+   "support": "Jamie Amorè",
    "date": "2026-12-27",
    "time": "20:00",
    "url": "https://www.pearlstreetwarehouse.com/shows/wrizzards-the-comeback-show-27-dec",
@@ -492,7 +492,7 @@
    "id": "echostage:2026-12-28:zeds-dead-nyw",
    "venue": "echostage",
    "title": "Zeds Dead (NYW)",
-   "support": "\u00c6ON:MODE, MARAH, JONCASS",
+   "support": "ÆON:MODE, MARAH, JONCASS",
    "date": "2026-12-28",
    "time": "21:00",
    "url": "https://www.echostage.com/?p=5811",
@@ -530,7 +530,7 @@
   {
    "id": "songbyrd:2026-12-30:t-3-holiday-harmonies-tour",
    "venue": "songbyrd",
-   "title": "T.3 \u2013 HOLIDAY HARMONIES TOUR",
+   "title": "T.3 – HOLIDAY HARMONIES TOUR",
    "support": "Madisun Bailey",
    "date": "2026-12-30",
    "time": "19:00",
@@ -543,8 +543,8 @@
   {
    "id": "echostage:2026-12-30:it-s-murph-fade-into-nothing-tour-nyw",
    "venue": "echostage",
-   "title": "it\u2019s murph \u2013 Fade Into Nothing Tour (NYW)",
-   "support": "me n \u00fc, H&RRY",
+   "title": "it’s murph – Fade Into Nothing Tour (NYW)",
+   "support": "me n ü, H&RRY",
    "date": "2026-12-30",
    "time": "21:00",
    "url": "https://www.echostage.com/?p=5739",
@@ -608,7 +608,7 @@
   {
    "id": "songbyrd:2026-12-31:new-year-s-eve-w-the-jerrymanders-grateful-dead-tribute",
    "venue": "songbyrd",
-   "title": "NEW YEAR\u2019S EVE w/ THE JERRYMANDERS (GRATEFUL DEAD TRIBUTE)",
+   "title": "NEW YEAR’S EVE w/ THE JERRYMANDERS (GRATEFUL DEAD TRIBUTE)",
    "support": null,
    "date": "2026-12-31",
    "time": "21:00",
@@ -621,7 +621,7 @@
   {
    "id": "anthem:2026-12-31:new-year-s-eve-with-dj-trixie-mattel",
    "venue": "anthem",
-   "title": "New Year\u2019s Eve with DJ Trixie Mattel",
+   "title": "New Year’s Eve with DJ Trixie Mattel",
    "support": "DJ Mateo Segade",
    "date": "2026-12-31",
    "time": "21:00",
@@ -634,7 +634,7 @@
   {
    "id": "930:2026-12-31:white-ford-bronco-dc-s-all-90s-band",
    "venue": "930",
-   "title": "White Ford Bronco: DC\u2019s All \u201990s Band",
+   "title": "White Ford Bronco: DC’s All ’90s Band",
    "support": null,
    "date": "2026-12-31",
    "time": "21:00",
@@ -647,7 +647,7 @@
   {
    "id": "pearlstreet:2026-12-31:promiscuous-nye-2000s-club-bangers-party",
    "venue": "pearlstreet",
-   "title": "PROMISCUOUS NYE \u2013 2000s club bangers party",
+   "title": "PROMISCUOUS NYE – 2000s club bangers party",
    "support": null,
    "date": "2026-12-31",
    "time": "22:00",
@@ -725,7 +725,7 @@
   {
    "id": "howard:2027-01-02:dayshift-the-30-s-daytime-party",
    "venue": "howard",
-   "title": "Dayshift: The 30\u2019s Daytime Party",
+   "title": "Dayshift: The 30’s Daytime Party",
    "support": null,
    "date": "2027-01-02",
    "time": "17:00",
@@ -738,7 +738,7 @@
   {
    "id": "flash:2027-01-02:roman-flu-gel-binh",
    "venue": "flash",
-   "title": "Roman Fl\u00fcgel - Binh",
+   "title": "Roman Flügel - Binh",
    "support": null,
    "date": "2027-01-02",
    "time": "17:00",
@@ -803,7 +803,7 @@
   {
    "id": "dc9:2027-01-02:lost-birthday-club-presents-capricorn-party",
    "venue": "dc9",
-   "title": "Lost Birthday Club Presents\u2026 Capricorn Party",
+   "title": "Lost Birthday Club Presents… Capricorn Party",
    "support": null,
    "date": "2027-01-02",
    "time": "22:00",
@@ -894,7 +894,7 @@
   {
    "id": "pieshop:2027-01-05:t-rso",
    "venue": "pieshop",
-   "title": "T\u00f8rs\u00f6",
+   "title": "Tørsö",
    "support": "Seclusion, Inversion, Dovesblood",
    "date": "2027-01-05",
    "time": "20:00",
@@ -907,7 +907,7 @@
   {
    "id": "songbyrd:2027-01-07:sparr-ws",
    "venue": "songbyrd",
-   "title": "SPARR\u00d8WS",
+   "title": "SPARRØWS",
    "support": "Great Questions, Lockjaw",
    "date": "2027-01-07",
    "time": "19:00",
@@ -1037,7 +1037,7 @@
   {
    "id": "echostage:2027-01-08:nora-en-pure-360",
    "venue": "echostage",
-   "title": "Nora En Pure [360\u00b0]",
+   "title": "Nora En Pure [360°]",
    "support": "Eli & Fur, Motives",
    "date": "2027-01-08",
    "time": "22:00",
@@ -1440,7 +1440,7 @@
   {
    "id": "anthem:2027-01-16:ninajirachi-s-i-love-my-computer-and-it-loves-me-tour",
    "venue": "anthem",
-   "title": "Ninajirachi\u2019s I Love My Computer and It Loves Me Tour",
+   "title": "Ninajirachi’s I Love My Computer and It Loves Me Tour",
    "support": "iKeda",
    "date": "2027-01-16",
    "time": "18:30",
@@ -1453,7 +1453,7 @@
   {
    "id": "songbyrd:2027-01-16:grrrls-to-the-front-w-mac-n-toss-more",
    "venue": "songbyrd",
-   "title": "GRRRLS TO THE FRONT w/ MAC N\u2019 TOSS & MORE",
+   "title": "GRRRLS TO THE FRONT w/ MAC N’ TOSS & MORE",
    "support": "Renriot, Petrichor, Sheila",
    "date": "2027-01-16",
    "time": "19:00",
@@ -1622,7 +1622,7 @@
   {
    "id": "songbyrd:2027-01-18:jimetta-rose-mettasun-tour",
    "venue": "songbyrd",
-   "title": "JIMETTA ROSE \u2013 METTASUN TOUR",
+   "title": "JIMETTA ROSE – METTASUN TOUR",
    "support": "Utopia Tribe",
    "date": "2027-01-18",
    "time": "19:00",
@@ -1752,7 +1752,7 @@
   {
    "id": "atlantis:2027-01-22:the-dmv-s-ultimate-00s-live-band-dance-party-ft-so-fetch",
    "venue": "atlantis",
-   "title": "The DMV\u2019s Ultimate '00s Live Band Dance Party ft. So Fetch",
+   "title": "The DMV’s Ultimate '00s Live Band Dance Party ft. So Fetch",
    "support": null,
    "date": "2027-01-22",
    "time": "19:00",
@@ -1779,7 +1779,7 @@
    "id": "pieshop:2027-01-22:goings",
    "venue": "pieshop",
    "title": "Goings",
-   "support": "Lofting, Cuni, Don\u2019t Tell Your Friends",
+   "support": "Lofting, Cuni, Don’t Tell Your Friends",
    "date": "2027-01-22",
    "time": "20:00",
    "url": "https://www.pieshopdc.com/shows/goings-w-lofting-cuni-don-t-tell-your-friends-22-jan",
@@ -1791,7 +1791,7 @@
   {
    "id": "echostage:2027-01-22:drumcode-washington-dc",
    "venue": "echostage",
-   "title": "Drumcode \u2013 Washington DC",
+   "title": "Drumcode – Washington DC",
    "support": null,
    "date": "2027-01-22",
    "time": "22:00",
@@ -1921,7 +1921,7 @@
   {
    "id": "echostage:2027-01-23:boogie-t-t-man-2027-360-tour",
    "venue": "echostage",
-   "title": "Boogie T: T-MAN 2027 360\u00b0 Tour",
+   "title": "Boogie T: T-MAN 2027 360° Tour",
    "support": "Lumasi, SHOSH",
    "date": "2027-01-23",
    "time": "22:00",
@@ -2012,7 +2012,7 @@
   {
    "id": "songbyrd:2027-01-26:montana-700-the-reminiscing-tour",
    "venue": "songbyrd",
-   "title": "MONTANA 700 \u2013 THE REMINISCING TOUR",
+   "title": "MONTANA 700 – THE REMINISCING TOUR",
    "support": null,
    "date": "2027-01-26",
    "time": "19:00",
@@ -2064,7 +2064,7 @@
   {
    "id": "dc9:2027-01-28:cover-zero-album-release-show",
    "venue": "dc9",
-   "title": "Cover Zero \u2013 Album Release Show",
+   "title": "Cover Zero – Album Release Show",
    "support": null,
    "date": "2027-01-28",
    "time": "19:00",
@@ -2194,7 +2194,7 @@
   {
    "id": "pearlstreet:2027-01-29:never-easy-i-still-care-2027-american-tour",
    "venue": "pearlstreet",
-   "title": "never easy \u2014 I Still Care 2027 American Tour",
+   "title": "never easy — I Still Care 2027 American Tour",
    "support": "Wayside, Postdrome",
    "date": "2027-01-29",
    "time": "20:00",
@@ -2337,8 +2337,8 @@
   {
    "id": "echostage:2027-01-30:twinsick-good-company-tour",
    "venue": "echostage",
-   "title": "TWINSICK \u2013 Good Company Tour",
-   "support": "nate band, LUC\u00d8, PR3ME",
+   "title": "TWINSICK – Good Company Tour",
+   "support": "nate band, LUCØ, PR3ME",
    "date": "2027-01-30",
    "time": "22:00",
    "url": "https://www.echostage.com/?p=5721",
@@ -2441,7 +2441,7 @@
   {
    "id": "pearlstreet:2027-02-02:trey-magnifique-if-these-reeds-could-talk-tour",
    "venue": "pearlstreet",
-   "title": "Trey Magnifique \u2013 If These Reeds Could Talk Tour",
+   "title": "Trey Magnifique – If These Reeds Could Talk Tour",
    "support": null,
    "date": "2027-02-02",
    "time": "20:00",
@@ -2468,7 +2468,7 @@
    "id": "pearlstreet:2027-02-03:concealer",
    "venue": "pearlstreet",
    "title": "Concealer",
-   "support": "Paperwings, Gun to God\u2019s Head",
+   "support": "Paperwings, Gun to God’s Head",
    "date": "2027-02-03",
    "time": "19:00",
    "url": "https://www.pearlstreetwarehouse.com/shows/concealer-03-feb",
@@ -2493,7 +2493,7 @@
   {
    "id": "songbyrd:2027-02-03:poison-rui-n",
    "venue": "songbyrd",
-   "title": "POISON RU\u00cfN",
+   "title": "POISON RUÏN",
    "support": "Guiding Light",
    "date": "2027-02-03",
    "time": "19:00",
@@ -2571,7 +2571,7 @@
   {
    "id": "atlantis:2027-02-05:ciara-n",
    "venue": "atlantis",
-   "title": "Ciar\u00e1n",
+   "title": "Ciarán",
    "support": null,
    "date": "2027-02-05",
    "time": "19:30",
@@ -2636,7 +2636,7 @@
   {
    "id": "echostage:2027-02-05:liquid-stranger-electric-helix-2027-tour",
    "venue": "echostage",
-   "title": "Liquid Stranger \u2013 Electric Helix 2027 Tour",
+   "title": "Liquid Stranger – Electric Helix 2027 Tour",
    "support": "Sully, Twopercent, CHOZEN",
    "date": "2027-02-05",
    "time": "22:00",
@@ -2649,7 +2649,7 @@
   {
    "id": "flash:2027-02-06:sedef-adasi-mesme",
    "venue": "flash",
-   "title": "Sedef Adas\u00ef - Mesm\u00e9",
+   "title": "Sedef Adasï - Mesmé",
    "support": null,
    "date": "2027-02-06",
    "time": "17:00",
@@ -2753,7 +2753,7 @@
   {
    "id": "echostage:2027-02-06:d-o-d-north-american-tour-2027",
    "venue": "echostage",
-   "title": "D.O.D \u2013 North American Tour 2027",
+   "title": "D.O.D – North American Tour 2027",
    "support": null,
    "date": "2027-02-06",
    "time": "22:00",
@@ -2805,7 +2805,7 @@
   {
    "id": "songbyrd:2027-02-07:corduroy-cadets-live-in-concert",
    "venue": "songbyrd",
-   "title": "CORDUROY CADETS \u2013 LIVE IN CONCERT",
+   "title": "CORDUROY CADETS – LIVE IN CONCERT",
    "support": "Wyatt Pike",
    "date": "2027-02-07",
    "time": "19:00",
@@ -2831,7 +2831,7 @@
   {
    "id": "pearlstreet:2027-02-07:the-return-of-ok-featuring-performances-by-rajdeep-heno-and-",
    "venue": "pearlstreet",
-   "title": "THE RETURN OF OK! \u2014 Featuring performances by RAJDEEP, HENO., and more.",
+   "title": "THE RETURN OF OK! — Featuring performances by RAJDEEP, HENO., and more.",
    "support": "Heno., Rajdeep",
    "date": "2027-02-07",
    "time": "20:00",
@@ -2987,7 +2987,7 @@
   {
    "id": "songbyrd:2027-02-11:starbenders-the-beast-goes-on-tour",
    "venue": "songbyrd",
-   "title": "STARBENDERS \u2013 THE BEAST GOES ON TOUR",
+   "title": "STARBENDERS – THE BEAST GOES ON TOUR",
    "support": "Cherub Tree",
    "date": "2027-02-11",
    "time": "19:00",
@@ -3117,7 +3117,7 @@
   {
    "id": "howard:2027-02-13:dc-dating-live-the-valentine-s-edition",
    "venue": "howard",
-   "title": "DC Dating Live! The Valentine's Edition \u2764\ufe0f",
+   "title": "DC Dating Live! The Valentine's Edition ❤️",
    "support": null,
    "date": "2027-02-13",
    "time": "18:30",
@@ -3209,7 +3209,7 @@
    "id": "930:2027-02-13:mersiv-nostalgia-tour",
    "venue": "930",
    "title": "MERSIV - Nostalgia Tour",
-   "support": "Heyz, Cozy Kev, 2\u0141\u00d8T",
+   "support": "Heyz, Cozy Kev, 2ŁØT",
    "date": "2027-02-13",
    "time": "22:00",
    "url": "https://www.930.com/e/mersiv-nostalgia-tour",
@@ -3273,7 +3273,7 @@
   {
    "id": "pearlstreet:2027-02-16:po-up-live-game-show",
    "venue": "pearlstreet",
-   "title": "PO\u2019 UP! Live Game Show",
+   "title": "PO’ UP! Live Game Show",
    "support": null,
    "date": "2027-02-16",
    "time": "19:00",
@@ -3286,7 +3286,7 @@
   {
    "id": "anthem:2027-02-17:flo-therapy-at-the-club-tour",
    "venue": "anthem",
-   "title": "FLO \u2013 Therapy At The Club Tour",
+   "title": "FLO – Therapy At The Club Tour",
    "support": null,
    "date": "2027-02-17",
    "time": "18:30",
@@ -3468,7 +3468,7 @@
   {
    "id": "echostage:2027-02-19:alleycvt-the-beginning-of-forever-2027-tour",
    "venue": "echostage",
-   "title": "ALLEYCVT \u2013 The Beginning of Forever 2027 Tour",
+   "title": "ALLEYCVT – The Beginning of Forever 2027 Tour",
    "support": "Kompany, MACHAKI",
    "date": "2027-02-19",
    "time": "22:00",
@@ -3546,7 +3546,7 @@
   {
    "id": "pearlstreet:2027-02-20:ronobir-lahiri-no-sleep-til-raleigh-2027-tour",
    "venue": "pearlstreet",
-   "title": "Ronobir Lahiri \u2014 No Sleep \u2019Til Raleigh (2027 Tour)",
+   "title": "Ronobir Lahiri — No Sleep ’Til Raleigh (2027 Tour)",
    "support": null,
    "date": "2027-02-20",
    "time": "20:00",
@@ -3585,7 +3585,7 @@
   {
    "id": "echostage:2027-02-20:liquid-lab-kream",
    "venue": "echostage",
-   "title": "LIQUID : LAB \u2013 KREAM",
+   "title": "LIQUID : LAB – KREAM",
    "support": "Linska, Kasia, L8TH",
    "date": "2027-02-20",
    "time": "22:00",
@@ -3689,7 +3689,7 @@
   {
    "id": "songbyrd:2027-02-23:quail-the-macclenny-tour",
    "venue": "songbyrd",
-   "title": "QUAIL \u2013 THE MACCLENNY TOUR",
+   "title": "QUAIL – THE MACCLENNY TOUR",
    "support": null,
    "date": "2027-02-23",
    "time": "19:00",
@@ -3937,7 +3937,7 @@
    "id": "songbyrd:2027-02-27:lydia-loveless",
    "venue": "songbyrd",
    "title": "LYDIA LOVELESS",
-   "support": "Se\u00e1n Barna",
+   "support": "Seán Barna",
    "date": "2027-02-27",
    "time": "19:00",
    "url": "https://songbyrddc.com/event/lydia-loveless/",
@@ -3962,7 +3962,7 @@
   {
    "id": "echostage:2027-02-27:zingara-the-aliens-are-making-sounds-tour",
    "venue": "echostage",
-   "title": "Zingara \u2013 The Aliens Are Making Sounds Tour",
+   "title": "Zingara – The Aliens Are Making Sounds Tour",
    "support": "ProbCause, Gardella, Bella Renee",
    "date": "2027-02-27",
    "time": "22:00",
@@ -4105,7 +4105,7 @@
   {
    "id": "pearlstreet:2027-03-04:westwood-pryme-the-line-of-luxury-tour",
    "venue": "pearlstreet",
-   "title": "Westwood & pryme! \u2013 The Line of Luxury Tour",
+   "title": "Westwood & pryme! – The Line of Luxury Tour",
    "support": null,
    "date": "2027-03-04",
    "time": "20:00",
@@ -4118,7 +4118,7 @@
   {
    "id": "anthem:2027-03-05:bianca-del-rio-it-gets-bitter-world-comedy-tour",
    "venue": "anthem",
-   "title": "Bianca Del Rio: It Gets Bitter \u2013 World Comedy Tour",
+   "title": "Bianca Del Rio: It Gets Bitter – World Comedy Tour",
    "support": null,
    "date": "2027-03-05",
    "time": "18:30",
@@ -4235,7 +4235,7 @@
   {
    "id": "echostage:2027-03-06:level-up-the-ritual-tour-2027",
    "venue": "echostage",
-   "title": "LEVEL UP \u2013 The Ritual Tour 2027",
+   "title": "LEVEL UP – The Ritual Tour 2027",
    "support": "Z3LLA, Tazu",
    "date": "2027-03-06",
    "time": "22:00",
@@ -4261,7 +4261,7 @@
   {
    "id": "anthem:2027-03-07:lake-street-dive-what-about-flamingos-2027-tour",
    "venue": "anthem",
-   "title": "Lake Street Dive \u2013 What About Flamingos? 2027 Tour",
+   "title": "Lake Street Dive – What About Flamingos? 2027 Tour",
    "support": "SNACKTIME",
    "date": "2027-03-07",
    "time": "17:30",
@@ -4287,7 +4287,7 @@
   {
    "id": "songbyrd:2027-03-07:asiris-the-summerside-final-lap-tour",
    "venue": "songbyrd",
-   "title": "ASIRIS \u2013 THE SUMMERSIDE FINAL LAP TOUR",
+   "title": "ASIRIS – THE SUMMERSIDE FINAL LAP TOUR",
    "support": null,
    "date": "2027-03-07",
    "time": "19:00",
@@ -4339,7 +4339,7 @@
   {
    "id": "songbyrd:2027-03-08:denitia-texas-angel-2027-tour",
    "venue": "songbyrd",
-   "title": "DENITIA \u2013 TEXAS ANGEL 2027 TOUR",
+   "title": "DENITIA – TEXAS ANGEL 2027 TOUR",
    "support": null,
    "date": "2027-03-08",
    "time": "19:00",
@@ -4365,7 +4365,7 @@
   {
    "id": "songbyrd:2027-03-09:kami-kehoe-love-is-a-weapon-tour-2027",
    "venue": "songbyrd",
-   "title": "KAMI KEHOE \u2013 LOVE IS A WEAPON TOUR 2027",
+   "title": "KAMI KEHOE – LOVE IS A WEAPON TOUR 2027",
    "support": null,
    "date": "2027-03-09",
    "time": "19:00",
@@ -4495,7 +4495,7 @@
   {
    "id": "comet:2027-03-11:john-hollier-the-re-verie",
    "venue": "comet",
-   "title": "John Hollier & the R\u00eaverie",
+   "title": "John Hollier & the Rêverie",
    "support": null,
    "date": "2027-03-11",
    "time": "20:30",
@@ -4521,7 +4521,7 @@
   {
    "id": "howard:2027-03-12:joyce-wrice-the-machiko-tour",
    "venue": "howard",
-   "title": "Joyce Wrice \u2013 The Machiko Tour",
+   "title": "Joyce Wrice – The Machiko Tour",
    "support": "Girlfriend, Rjtheweirdo",
    "date": "2027-03-12",
    "time": "20:00",
@@ -4548,7 +4548,7 @@
    "id": "echostage:2027-03-12:holy-priest",
    "venue": "echostage",
    "title": "HOLY PRIEST",
-   "support": "Lil Texas, COLOR K!D, KISTENBR\u00dcGGER",
+   "support": "Lil Texas, COLOR K!D, KISTENBRÜGGER",
    "date": "2027-03-12",
    "time": "22:00",
    "url": "https://www.echostage.com/?p=5872",
@@ -4625,7 +4625,7 @@
   {
    "id": "echostage:2027-03-13:lsdream-bee-here-now-tour",
    "venue": "echostage",
-   "title": "LSDREAM \u2013 BEE HERE NOW Tour",
+   "title": "LSDREAM – BEE HERE NOW Tour",
    "support": "SIPPY, JiLLi, HEADNOX",
    "date": "2027-03-13",
    "time": "22:00",
@@ -4651,7 +4651,7 @@
   {
    "id": "songbyrd:2027-03-14:niko-rubio-late-night-swim-tour",
    "venue": "songbyrd",
-   "title": "NIKO RUBIO \u2013 LATE NIGHT SWIM TOUR",
+   "title": "NIKO RUBIO – LATE NIGHT SWIM TOUR",
    "support": null,
    "date": "2027-03-14",
    "time": "19:00",
@@ -4690,7 +4690,7 @@
   {
    "id": "pearlstreet:2027-03-14:games-we-play-i-wish-i-never-quit-us-tour",
    "venue": "pearlstreet",
-   "title": "Games We Play \u2013 \"I Wish I Never Quit\" US Tour",
+   "title": "Games We Play – \"I Wish I Never Quit\" US Tour",
    "support": "Bears In Trees",
    "date": "2027-03-14",
    "time": "20:00",
@@ -4846,7 +4846,7 @@
   {
    "id": "pearlstreet:2027-03-18:paco-versailles-the-azu-car-tour-2027",
    "venue": "pearlstreet",
-   "title": "Paco Versailles: The Az\u00facar Tour 2027",
+   "title": "Paco Versailles: The Azúcar Tour 2027",
    "support": null,
    "date": "2027-03-18",
    "time": "20:00",
@@ -4911,7 +4911,7 @@
   {
    "id": "anthem:2027-03-20:dashboard-confessional-unplugged-25th-anniversary-tour",
    "venue": "anthem",
-   "title": "Dashboard Confessional \u2013 Unplugged: 25th Anniversary Tour",
+   "title": "Dashboard Confessional – Unplugged: 25th Anniversary Tour",
    "support": null,
    "date": "2027-03-20",
    "time": "18:30",
@@ -5054,7 +5054,7 @@
   {
    "id": "songbyrd:2027-03-23:kumo-99-up-for-air-tour",
    "venue": "songbyrd",
-   "title": "KUMO 99 \u2013 UP FOR AIR TOUR",
+   "title": "KUMO 99 – UP FOR AIR TOUR",
    "support": null,
    "date": "2027-03-23",
    "time": "19:00",
@@ -5275,7 +5275,7 @@
   {
    "id": "dc9:2027-03-28:skeete-unfinished-business-tour",
    "venue": "dc9",
-   "title": "Skeete \u2013 Unfinished Business Tour",
+   "title": "Skeete – Unfinished Business Tour",
    "support": null,
    "date": "2027-03-28",
    "time": "20:00",
@@ -5379,7 +5379,7 @@
   {
    "id": "howard:2027-04-01:calema-origin-tour",
    "venue": "howard",
-   "title": "Calema \u2014 Origin Tour",
+   "title": "Calema — Origin Tour",
    "support": null,
    "date": "2027-04-01",
    "time": "20:00",
@@ -5405,7 +5405,7 @@
   {
    "id": "atlantis:2027-04-02:charlotte-adige-ry-bolis-pupul-mainland-madinina",
    "venue": "atlantis",
-   "title": "Charlotte Adig\u00e9ry & Bolis Pupul - Mainland Madinina",
+   "title": "Charlotte Adigéry & Bolis Pupul - Mainland Madinina",
    "support": null,
    "date": "2027-04-02",
    "time": "19:00",
@@ -5444,7 +5444,7 @@
   {
    "id": "pearlstreet:2027-04-03:felix-ames-did-the-rain-stop",
    "venue": "pearlstreet",
-   "title": "Felix Ames \u2013 Did the Rain Stop?",
+   "title": "Felix Ames – Did the Rain Stop?",
    "support": "Giovanna",
    "date": "2027-04-03",
    "time": "20:00",
@@ -5457,7 +5457,7 @@
   {
    "id": "anthem:2027-04-04:noga-erez-duck-season-tour-2027",
    "venue": "anthem",
-   "title": "NOGA EREZ \u2013 DUCK SEASON TOUR 2027",
+   "title": "NOGA EREZ – DUCK SEASON TOUR 2027",
    "support": null,
    "date": "2027-04-04",
    "time": "17:30",
@@ -5535,7 +5535,7 @@
   {
    "id": "songbyrd:2027-04-06:rikas-north-america-2027",
    "venue": "songbyrd",
-   "title": "RIKAS \u2013 NORTH AMERICA 2027",
+   "title": "RIKAS – NORTH AMERICA 2027",
    "support": null,
    "date": "2027-04-06",
    "time": "19:00",
@@ -5665,7 +5665,7 @@
   {
    "id": "anthem:2027-04-09:lola-young-everything-begins",
    "venue": "anthem",
-   "title": "LOLA YOUNG \u2013 Everything Begins",
+   "title": "LOLA YOUNG – Everything Begins",
    "support": "Sofia and the Antoinettes",
    "date": "2027-04-09",
    "time": "18:30",
@@ -5899,7 +5899,7 @@
   {
    "id": "songbyrd:2027-04-13:we-three-she-left-for-america-tour",
    "venue": "songbyrd",
-   "title": "WE THREE \u2013 SHE LEFT FOR AMERICA TOUR",
+   "title": "WE THREE – SHE LEFT FOR AMERICA TOUR",
    "support": null,
    "date": "2027-04-13",
    "time": "19:00",
@@ -6016,7 +6016,7 @@
   {
    "id": "songbyrd:2027-04-15:orca-shed-tour",
    "venue": "songbyrd",
-   "title": "ORCA \u2013 SHED TOUR",
+   "title": "ORCA – SHED TOUR",
    "support": "Kinji",
    "date": "2027-04-15",
    "time": "19:00",
@@ -6107,7 +6107,7 @@
   {
    "id": "dc9:2027-04-16:delivery-zone-3-album-tour",
    "venue": "dc9",
-   "title": "Delivery \u2013 \u2018Zone 3\u2032 Album Tour",
+   "title": "Delivery – ‘Zone 3′ Album Tour",
    "support": null,
    "date": "2027-04-16",
    "time": "19:30",
@@ -6120,7 +6120,7 @@
   {
    "id": "pearlstreet:2027-04-16:the-f16s-all-dogs-go-to-heaven-north-america-27",
    "venue": "pearlstreet",
-   "title": "The F16s - All Dogs Go To Heaven North America \u201827",
+   "title": "The F16s - All Dogs Go To Heaven North America ‘27",
    "support": null,
    "date": "2027-04-16",
    "time": "20:00",
@@ -6185,7 +6185,7 @@
   {
    "id": "pearlstreet:2027-04-17:terrian-mad-big-world-tour",
    "venue": "pearlstreet",
-   "title": "Terrian \u2013 Mad Big World Tour",
+   "title": "Terrian – Mad Big World Tour",
    "support": null,
    "date": "2027-04-17",
    "time": "20:00",
@@ -6458,7 +6458,7 @@
   {
    "id": "anthem:2027-04-26:tinashe-the-show-must-go-on",
    "venue": "anthem",
-   "title": "TINASHE \u2013 THE SHOW MUST GO ON",
+   "title": "TINASHE – THE SHOW MUST GO ON",
    "support": null,
    "date": "2027-04-26",
    "time": "18:00",
@@ -6484,7 +6484,7 @@
   {
    "id": "anthem:2027-04-27:ade-la",
    "venue": "anthem",
-   "title": "AD\u00c9LA",
+   "title": "ADÉLA",
    "support": null,
    "date": "2027-04-27",
    "time": "18:00",
@@ -6744,7 +6744,7 @@
   {
    "id": "songbyrd:2027-05-02:peel-dream-magazine-north-america-2027",
    "venue": "songbyrd",
-   "title": "PEEL DREAM MAGAZINE \u2013 NORTH AMERICA 2027",
+   "title": "PEEL DREAM MAGAZINE – NORTH AMERICA 2027",
    "support": "Jawdropped",
    "date": "2027-05-02",
    "time": "19:00",
@@ -6783,7 +6783,7 @@
   {
    "id": "atlantis:2027-05-04:ye-dry",
    "venue": "atlantis",
-   "title": "YE\u0418DRY",
+   "title": "YEИDRY",
    "support": null,
    "date": "2027-05-04",
    "time": "18:30",
@@ -6900,7 +6900,7 @@
   {
    "id": "anthem:2027-05-10:crowded-house-the-far-beyond-tour-2027",
    "venue": "anthem",
-   "title": "CROWDED HOUSE \u2013 The Far Beyond Tour 2027",
+   "title": "CROWDED HOUSE – The Far Beyond Tour 2027",
    "support": null,
    "date": "2027-05-10",
    "time": "18:00",
@@ -6978,7 +6978,7 @@
   {
    "id": "songbyrd:2027-05-13:ron-gallo-heavy-meta-x-tour",
    "venue": "songbyrd",
-   "title": "RON GALLO \u2013 HEAVY META X TOUR",
+   "title": "RON GALLO – HEAVY META X TOUR",
    "support": null,
    "date": "2027-05-13",
    "time": "19:00",
@@ -7043,7 +7043,7 @@
   {
    "id": "anthem:2027-05-19:hermanos-gutie-rrez",
    "venue": "anthem",
-   "title": "Hermanos Guti\u00e9rrez",
+   "title": "Hermanos Gutiérrez",
    "support": null,
    "date": "2027-05-19",
    "time": "18:00",
@@ -7134,7 +7134,7 @@
   {
    "id": "songbyrd:2027-05-28:sydney-ross-mitchell-the-veil-is-thinner-on-tour",
    "venue": "songbyrd",
-   "title": "SYDNEY ROSS MITCHELL \u2013 THE VEIL IS THINNER ON TOUR",
+   "title": "SYDNEY ROSS MITCHELL – THE VEIL IS THINNER ON TOUR",
    "support": null,
    "date": "2027-05-28",
    "time": "19:00",
@@ -7160,7 +7160,7 @@
   {
    "id": "echostage:2027-05-28:two-friends-big-bootie-world-tour",
    "venue": "echostage",
-   "title": "Two Friends \u2013 Big Bootie World Tour",
+   "title": "Two Friends – Big Bootie World Tour",
    "support": null,
    "date": "2027-05-28",
    "time": "22:00",
@@ -7225,7 +7225,7 @@
   {
    "id": "merriweather:2027-06-05:a-fest-called-soul-2-day-pass",
    "venue": "merriweather",
-   "title": "A Fest Called Soul \u2013 2-Day Pass",
+   "title": "A Fest Called Soul – 2-Day Pass",
    "support": "Kem, Ari Lennox, Robert Glasper, Kamasi Washington, Lalah Hathaway, Alex Isley, Durand Bernarr, Avery Sunshine, Eric Benet, DJ Jazzy Jeff, Deon Cole, Raheem DeVaughn, Moonchild, Tank and the Bangas, Tigallerro, Tweet, Emily King, Cory Henry, Adam Blackstone, Jane Handcock, India Shawn, Michael Colyar, Black Alley, Sainted Trap Choir",
    "date": "2027-06-05",
    "time": "11:00",
@@ -7238,7 +7238,7 @@
   {
    "id": "merriweather:2027-06-05:a-fest-called-soul-saturday-only",
    "venue": "merriweather",
-   "title": "A Fest Called Soul \u2013 Saturday Only",
+   "title": "A Fest Called Soul – Saturday Only",
    "support": "Kem, Robert Glasper, Kamasi Washington, Alex Isley, Eric Benet, Avery Sunshine, Durand Bernarr, Tank and the Bangas, Adam Blackstone, Eric Roberson, Black Alley, Michael Colyar",
    "date": "2027-06-05",
    "time": "11:00",
@@ -7264,7 +7264,7 @@
   {
    "id": "merriweather:2027-06-06:a-fest-called-soul-sunday-only",
    "venue": "merriweather",
-   "title": "A Fest Called Soul \u2013 Sunday Only",
+   "title": "A Fest Called Soul – Sunday Only",
    "support": "Ari Lennox, Deon Cole, DJ Jazzy Jeff, Lalah Hathaway, Moonchild, Raheem DeVaughn, Emily King, Cory Henry, Jane Handcock, Tweet, India Shawn, Sainted Trap Choir",
    "date": "2027-06-06",
    "time": "11:00",
@@ -7277,7 +7277,7 @@
   {
    "id": "anthem:2027-06-07:fkj-tyber-tour",
    "venue": "anthem",
-   "title": "FKJ \u2013 TYBER TOUR",
+   "title": "FKJ – TYBER TOUR",
    "support": null,
    "date": "2027-06-07",
    "time": "18:30",
@@ -7303,7 +7303,7 @@
   {
    "id": "anthem:2027-06-11:haute-freddy-bigger-disgrace-tour",
    "venue": "anthem",
-   "title": "Haute & Freddy \u2013 Bigger Disgrace Tour",
+   "title": "Haute & Freddy – Bigger Disgrace Tour",
    "support": null,
    "date": "2027-06-11",
    "time": "18:30",
@@ -7342,7 +7342,7 @@
   {
    "id": "songbyrd:2027-06-15:alfie-jukes-funny-little-feeling-tour",
    "venue": "songbyrd",
-   "title": "ALFIE JUKES \u2013 FUNNY LITTLE FEELING TOUR",
+   "title": "ALFIE JUKES – FUNNY LITTLE FEELING TOUR",
    "support": null,
    "date": "2027-06-15",
    "time": "19:00",
@@ -7394,7 +7394,7 @@
   {
    "id": "merriweather:2027-07-16:matchbox-twenty-30",
    "venue": "merriweather",
-   "title": "Matchbox Twenty \u2013 30*",
+   "title": "Matchbox Twenty – 30*",
    "support": "David Gray",
    "date": "2027-07-16",
    "time": "18:00",
@@ -7446,7 +7446,7 @@
   {
    "id": "merriweather:2027-07-21:greta-van-fleet-into-the-beginning",
    "venue": "merriweather",
-   "title": "Greta Van Fleet \u2013 Into The Beginning*",
+   "title": "Greta Van Fleet – Into The Beginning*",
    "support": "Portugal. The Man, Friko",
    "date": "2027-07-21",
    "time": "17:30",
@@ -7459,7 +7459,7 @@
   {
    "id": "merriweather:2027-07-22:riley-green-that-s-just-me-tour",
    "venue": "merriweather",
-   "title": "Riley Green: That\u2019s Just Me Tour*",
+   "title": "Riley Green: That’s Just Me Tour*",
    "support": "Muscadine Bloodline, Jake Worthington, Hannah McFarland",
    "date": "2027-07-22",
    "time": "17:30",
