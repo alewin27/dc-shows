@@ -4,7 +4,7 @@
 //
 //   node scraper/probe.js    → writes probe/*.html and probe/summary.md
 
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { VENUES } from './venues.js';
 import { eventsFromHtml } from './sources/jsonld.js';
 
@@ -15,8 +15,22 @@ const TICKETING = ['ticketmaster', 'livenation', 'etix', 'dice.fm', 'seetickets'
 await mkdir(OUT, { recursive: true });
 const lines = ['# Venue probe', '', `Run ${new Date().toISOString()}`, '', '| Venue | Page | HTTP | KB | JSON-LD events | Ticketing links | Feeds/APIs |', '|---|---|---|---|---|---|---|'];
 
-for (const v of VENUES) {
-  for (const [i, page] of v.pages.entries()) {
+// With scraper/probe-urls.txt present, probe those pages instead of each
+// venue's configured pages.
+let targets = VENUES.map(v => ({ v, pages: v.pages }));
+try {
+  const extra = (await readFile(new URL('./probe-urls.txt', import.meta.url), 'utf8'))
+    .split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => l.split(/\s+/));
+  if (extra.length) {
+    const byId = Object.fromEntries(VENUES.map(v => [v.id, v]));
+    const groups = new Map();
+    for (const [id, url] of extra) groups.set(id, [...(groups.get(id) ?? []), url]);
+    targets = [...groups].map(([id, pages]) => ({ v: { ...byId[id], id: `x-${id}` }, pages }));
+  }
+} catch { /* no extra list */ }
+
+for (const { v, pages } of targets) {
+  for (const [i, page] of pages.entries()) {
     let status = 'error', html = '';
     try {
       const res = await fetch(page, { headers: { 'user-agent': UA, accept: 'text/html' }, signal: AbortSignal.timeout(30000) });

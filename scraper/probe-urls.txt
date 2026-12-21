@@ -1,0 +1,17 @@
+# Extra pages for the probe workflow: "<venue-id> <url>" per line.
+dc9 https://www.dc9.club/api/wp/v2/types
+dc9 https://www.dc9.club/api/wp/v2/event?per_page=100
+dc9 https://www.dc9.club/api/wp/v2/listing?per_page=100
+echostage https://www.echostage.com/all-events/
+flash https://flashdc.com/calendar
+unionstage https://unionstage.com/
+unionstage https://www.unionstage.com/union-stage/shows
+unionstage https://thehowardtheatre.com/union-stage/shows
+pearlstreet https://www.pearlstreetwarehouse.com/pearl-street/shows
+howard https://thehowardtheatre.com/the-howard/shows
+pieshop https://www.pieshopdc.com/shows
+comet https://www.cometpingpong.com/livemusic?format=json
+comet https://www.cometpingpong.com/livemusic
+bluesalley https://www.bluesalley.com/sitemap.xml
+bluesalley https://www.bluesalley.com/event-pages-sitemap.xml
+anthem https://theanthemdc.com/calendar/

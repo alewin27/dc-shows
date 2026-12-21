@@ -3,11 +3,16 @@
   "private": true,
   "type": "module",
   "description": "Upcoming shows at Washington, D.C. area music venues, updated weekly.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "update": "node scraper/run.js",
     "probe": "node scraper/probe.js",
     "test": "node --test scraper/test/*.test.js",
     "serve": "python3 -m http.server 8080 --directory site"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
   }
 }
