@@ -25,7 +25,7 @@ try {
     const byId = Object.fromEntries(VENUES.map(v => [v.id, v]));
     const groups = new Map();
     for (const [id, url] of extra) groups.set(id, [...(groups.get(id) ?? []), url]);
-    targets = [...targets, ...groups].map(([id, pages]) => ({ v: { ...byId[id], id: `x-${id}` }, pages }));
+    targets = [...targets, ...[...groups].map(([id, pages]) => ({ v: { ...byId[id], id: `x-${id}` }, pages }))];
   }
 } catch { /* no extra list */ }
 
