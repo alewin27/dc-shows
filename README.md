@@ -1,6 +1,6 @@
 # DC Shows
 
-An iPhone home-screen app listing upcoming shows at 20 Washington, D.C.–area
+An iPhone home-screen app listing upcoming shows at 21 Washington, D.C.–area
 music venues. Every Monday morning a free GitHub job reads each venue's
 calendar, records what changed since the week before, and republishes the
 app on GitHub Pages.
@@ -8,7 +8,7 @@ app on GitHub Pages.
 **Venues:** 9:30 Club, The Anthem, Lincoln Theatre, The Atlantis, Black Cat,
 DC9, Union Stage, Pearl Street Warehouse, Songbyrd, Pie Shop, Comet Ping Pong,
 Howard Theatre, Echostage, Flash, Capital One Arena (music only), Kennedy
-Center (music only), Blues Alley, Wolf Trap (VA), The Fillmore Silver Spring
+Center (music only), Blues Alley, Warner Theatre, Wolf Trap (VA), The Fillmore Silver Spring
 (MD), Merriweather Post Pavilion (MD).
 
 ## What the app does

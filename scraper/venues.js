@@ -36,6 +36,9 @@ export const VENUES = [
   { id: 'echostage', name: 'Echostage', area: 'DC', url: 'https://www.echostage.com/all-events/',
     pages: ['https://www.echostage.com/all-events/', 'https://www.echostage.com/all-events/page/2/',
             'https://www.echostage.com/all-events/page/3/', 'https://www.echostage.com/all-events/page/4/'], parser: 'echostage', tm: 'Echostage' },
+  // Run by Live Nation; its website refuses automated access.
+  { id: 'warner', name: 'Warner Theatre', area: 'DC', url: 'https://www.warnertheatredc.com/',
+    pages: [], tm: 'Warner Theatre' },
   { id: 'flash', name: 'Flash', area: 'DC', url: 'https://flashdc.com/',
     pages: ['https://flashdc.com/'] },
   { id: 'capone', name: 'Capital One Arena', area: 'DC', url: 'https://www.capitalonearena.com/events',

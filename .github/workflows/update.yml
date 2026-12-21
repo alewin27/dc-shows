@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['site/**', 'scraper/**', '.github/workflows/update.yml']
+    paths: ['site/**', 'scraper/**', '.github/workflows/update.yml', '!scraper/probe.js', '!scraper/probe-urls.txt']
 
 permissions:
   contents: write
