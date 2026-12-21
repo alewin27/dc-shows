@@ -52,7 +52,7 @@ test('reads Ticketmaster events', () => {
 });
 
 test('weekly merge finds added, removed and changed shows, and keeps venues that failed', () => {
-  const v2 = { id: 'other', name: 'Other' };
+  const v2 = { id: 'other', name: 'Other', pages: ['https://example.com/other'] };
   const mk = (id, v, date, time = '20:00', status = 'scheduled') => ({ id, venue: v, title: id, date, time, status, firstSeen: '2026-12-01' });
   const previous = { shows: [mk('a', 'test', '2027-01-01'), mk('b', 'test', '2027-01-02'), mk('c', 'other', '2027-01-03')],
     venues: { test: { lastSuccess: '2026-12-13' }, other: { source: 'website', lastSuccess: '2026-12-13' } } };
