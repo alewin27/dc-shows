@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T03:24:29.524Z",
+ "updated": "2026-12-21T03:27:41.129Z",
  "venues": {
   "930": {
    "name": "9:30 Club",
@@ -176,7 +176,7 @@
    "url": "https://flashdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:24:29.524Z",
+   "lastSuccess": "2026-12-21T03:27:41.129Z",
    "count": 22,
    "notes": [
     "https://flashdc.com/: 22 events"
@@ -188,7 +188,7 @@
    "url": "https://www.capitalonearena.com/events",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:24:29.524Z",
+   "lastSuccess": "2026-12-21T03:27:41.129Z",
    "count": 4,
    "notes": [
     "https://www.capitalonearena.com/events: 4 events"
