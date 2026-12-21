@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T03:34:42.270Z",
+ "updated": "2026-12-21T03:38:59.015Z",
  "venues": {
   "930": {
    "name": "9:30 Club",
@@ -7,7 +7,7 @@
    "url": "https://www.930.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 76,
    "notes": [
     "https://www.930.com/: 76 events"
@@ -20,7 +20,7 @@
    "url": "https://theanthemdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 38,
    "notes": [
     "https://theanthemdc.com/: 38 events"
@@ -33,7 +33,7 @@
    "url": "https://www.thelincolndc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 25,
    "notes": [
     "https://www.thelincolndc.com/: 27 events"
@@ -46,7 +46,7 @@
    "url": "https://theatlantis.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 75,
    "notes": [
     "https://theatlantis.com/: 76 events"
@@ -59,7 +59,7 @@
    "url": "https://www.blackcatdc.com/schedule.html",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 21,
    "notes": [
     "https://www.blackcatdc.com/schedule.html: 23 events"
@@ -72,7 +72,7 @@
    "url": "https://www.dc9.club/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 11,
    "notes": [
     "https://www.dc9.club/: 11 events"
@@ -99,7 +99,7 @@
    "url": "https://www.pearlstreetwarehouse.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 83,
    "notes": [
     "https://www.pearlstreetwarehouse.com/: 83 events"
@@ -110,12 +110,12 @@
    "name": "Songbyrd",
    "area": "DC",
    "url": "https://songbyrddc.com/events/",
-   "ok": true,
+   "ok": false,
    "source": "website",
    "lastSuccess": "2026-12-21T03:34:42.270Z",
    "count": 69,
    "notes": [
-    "https://songbyrddc.com/events/: 69 events"
+    "https://songbyrddc.com/events/: HTTP 403"
    ],
    "unavailable": false
   },
@@ -125,7 +125,7 @@
    "url": "https://www.pieshopdc.com/shows",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 41,
    "notes": [
     "https://www.pieshopdc.com/shows: 41 events"
@@ -138,7 +138,7 @@
    "url": "https://www.cometpingpong.com/livemusic",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 13,
    "notes": [
     "https://calendar.rediscoverfirebooking.com/cpp-shows/: 13 events"
@@ -151,7 +151,7 @@
    "url": "https://thehowardtheatre.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 54,
    "notes": [
     "https://thehowardtheatre.com/: 59 events"
@@ -164,7 +164,7 @@
    "url": "https://www.echostage.com/all-events/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 25,
    "notes": [
     "https://www.echostage.com/all-events/: 12 events",
@@ -180,7 +180,7 @@
    "url": "https://flashdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 22,
    "notes": [
     "https://flashdc.com/: 22 events"
@@ -258,7 +258,7 @@
    "url": "https://merriweathermusic.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:34:42.270Z",
+   "lastSuccess": "2026-12-21T03:38:59.015Z",
    "count": 11,
    "notes": [
     "https://merriweathermusic.com/: 11 events"
