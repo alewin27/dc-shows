@@ -1,0 +1,601 @@
+{
+ "updated": "2026-12-21T03:17:45.223Z",
+ "venues": {
+  "930": {
+   "name": "9:30 Club",
+   "area": "DC",
+   "url": "https://www.930.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.930.com/: 0 events",
+    "https://www.930.com/events/: HTTP 404"
+   ]
+  },
+  "anthem": {
+   "name": "The Anthem",
+   "area": "DC",
+   "url": "https://www.theanthemdc.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.theanthemdc.com/: 0 events",
+    "https://www.theanthemdc.com/events/: HTTP 404"
+   ]
+  },
+  "lincoln": {
+   "name": "Lincoln Theatre",
+   "area": "DC",
+   "url": "https://www.thelincolndc.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.thelincolndc.com/: 0 events",
+    "https://www.thelincolndc.com/events/: HTTP 404"
+   ]
+  },
+  "atlantis": {
+   "name": "The Atlantis",
+   "area": "DC",
+   "url": "https://www.theatlantis.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.theatlantis.com/: 0 events",
+    "https://www.theatlantis.com/events/: HTTP 404"
+   ]
+  },
+  "blackcat": {
+   "name": "Black Cat",
+   "area": "DC",
+   "url": "https://www.blackcatdc.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.blackcatdc.com/schedule.html: 0 events",
+    "https://www.blackcatdc.com/: 0 events"
+   ]
+  },
+  "dc9": {
+   "name": "DC9",
+   "area": "DC",
+   "url": "https://dc9.club/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://dc9.club/: 0 events",
+    "https://dc9.club/events/: 0 events"
+   ]
+  },
+  "unionstage": {
+   "name": "Union Stage",
+   "area": "DC",
+   "url": "https://www.unionstage.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.unionstage.com/: fetch failed",
+    "https://www.unionstage.com/events/: fetch failed"
+   ]
+  },
+  "pearlstreet": {
+   "name": "Pearl Street Warehouse",
+   "area": "DC",
+   "url": "https://www.pearlstreetwarehouse.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.pearlstreetwarehouse.com/: 0 events",
+    "https://www.pearlstreetwarehouse.com/events/: HTTP 404"
+   ]
+  },
+  "songbyrd": {
+   "name": "Songbyrd",
+   "area": "DC",
+   "url": "https://songbyrddc.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://songbyrddc.com/: 0 events",
+    "https://songbyrddc.com/events/: 0 events"
+   ]
+  },
+  "pieshop": {
+   "name": "Pie Shop",
+   "area": "DC",
+   "url": "https://www.pieshopdc.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.pieshopdc.com/: 0 events",
+    "https://www.pieshopdc.com/events/: HTTP 404"
+   ]
+  },
+  "comet": {
+   "name": "Comet Ping Pong",
+   "area": "DC",
+   "url": "https://www.cometpingpong.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.cometpingpong.com/events: HTTP 404",
+    "https://www.cometpingpong.com/: 0 events"
+   ]
+  },
+  "howard": {
+   "name": "Howard Theatre",
+   "area": "DC",
+   "url": "https://thehowardtheatre.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://thehowardtheatre.com/: 0 events",
+    "https://thehowardtheatre.com/events/: HTTP 404"
+   ]
+  },
+  "echostage": {
+   "name": "Echostage",
+   "area": "DC",
+   "url": "https://www.echostage.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.echostage.com/: 0 events",
+    "https://www.echostage.com/events/: HTTP 404"
+   ]
+  },
+  "flash": {
+   "name": "Flash",
+   "area": "DC",
+   "url": "https://flashdc.com/",
+   "ok": true,
+   "source": "website",
+   "lastSuccess": "2026-12-21T03:17:45.223Z",
+   "count": 22,
+   "notes": [
+    "https://flashdc.com/: 22 events"
+   ]
+  },
+  "capone": {
+   "name": "Capital One Arena",
+   "area": "DC",
+   "url": "https://www.capitalonearena.com/events",
+   "ok": true,
+   "source": "website",
+   "lastSuccess": "2026-12-21T03:17:45.223Z",
+   "count": 4,
+   "notes": [
+    "https://www.capitalonearena.com/events: 4 events"
+   ]
+  },
+  "kennedy": {
+   "name": "Kennedy Center",
+   "area": "DC",
+   "url": "https://www.kennedy-center.org/whats-on/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.kennedy-center.org/whats-on/explore-by-genre/contemporary/: HTTP 403",
+    "https://www.kennedy-center.org/whats-on/: HTTP 403"
+   ]
+  },
+  "bluesalley": {
+   "name": "Blues Alley",
+   "area": "DC",
+   "url": "https://www.bluesalley.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.bluesalley.com/: 0 events",
+    "https://www.bluesalley.com/events/: 0 events"
+   ]
+  },
+  "wolftrap": {
+   "name": "Wolf Trap",
+   "area": "VA",
+   "url": "https://www.wolftrap.org/calendar.aspx",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.wolftrap.org/calendar.aspx: HTTP 403"
+   ]
+  },
+  "fillmore": {
+   "name": "The Fillmore Silver Spring",
+   "area": "MD",
+   "url": "https://www.fillmoresilverspring.com/shows",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.fillmoresilverspring.com/shows: HTTP 429"
+   ]
+  },
+  "merriweather": {
+   "name": "Merriweather Post Pavilion",
+   "area": "MD",
+   "url": "https://www.merriweathermusic.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "https://www.merriweathermusic.com/: 0 events",
+    "https://www.merriweathermusic.com/events/: HTTP 404"
+   ]
+  }
+ },
+ "shows": [
+  {
+   "id": "capone:2026-12-21:wwe",
+   "venue": "capone",
+   "title": "WWE",
+   "support": null,
+   "date": "2026-12-21",
+   "time": "18:30",
+   "url": "https://www.capitalonearena.com/events/detail/wwe-1226",
+   "image": "https://www.capitalonearena.com/assets/img/CS-071062_LVE_RAW_SD_COMBO_WASHINGTON_590x380_NO_VENUE_NO_TICKET-094ed7ebda.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "capone:2026-12-22:washington-wizards-vs-toronto-raptors",
+   "venue": "capone",
+   "title": "Washington Wizards vs. Toronto Raptors",
+   "support": null,
+   "date": "2026-12-22",
+   "time": "19:00",
+   "url": "https://www.capitalonearena.com/events/detail/washington-wizards-vs-toronto-raptors-12222026",
+   "image": "https://www.capitalonearena.com/assets/img/1561558031758_wizards_primaryevent_logoimages-tab-092aad17f5.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "capone:2026-12-23:washington-wizards-vs-cleveland-cavaliers",
+   "venue": "capone",
+   "title": "Washington Wizards vs. Cleveland Cavaliers",
+   "support": null,
+   "date": "2026-12-23",
+   "time": "19:00",
+   "url": "https://www.capitalonearena.com/events/detail/washington-wizards-vs-cleveland-cavaliers-1-12232026",
+   "image": "https://www.capitalonearena.com/assets/img/1561558031758_wizards_primaryevent_logoimages-tab-092aad17f5.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "capone:2026-12-26:washington-wizards-vs-portland-trail-blazers",
+   "venue": "capone",
+   "title": "Washington Wizards vs. Portland Trail Blazers",
+   "support": null,
+   "date": "2026-12-26",
+   "time": "13:00",
+   "url": "https://www.capitalonearena.com/events/detail/washington-wizards-vs-portland-trail-blazers-12262026",
+   "image": "https://www.capitalonearena.com/assets/img/1561558031758_wizards_primaryevent_logoimages-tab-092aad17f5.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2026-12-26:focus-aurora-halal-decoder",
+   "venue": "flash",
+   "title": "FOCUS: Aurora Halal - Decoder",
+   "support": null,
+   "date": "2026-12-26",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/B40zuJe5LD",
+   "image": "https://epyck.s3.amazonaws.com/347c1a9ce4c64610a89333ef64e6df38_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2026-12-31:brand-new-day-x",
+   "venue": "flash",
+   "title": "Brand New Day X",
+   "support": null,
+   "date": "2026-12-31",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/hEa8sLj57R",
+   "image": "https://epyck.s3.amazonaws.com/8870551da9ca4e2096cc8c1b3c6467a7_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2026-12-31:brand-new-day-x-new-year-s-eve",
+   "venue": "flash",
+   "title": "Brand New Day X: New Year's Eve",
+   "support": null,
+   "date": "2026-12-31",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/DmoltzFDSy",
+   "image": "https://epyck.s3.amazonaws.com/6041040db6f243de8d4b8c9e7806028f_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-01:brand-new-day-x-new-year-s-day",
+   "venue": "flash",
+   "title": "Brand New Day X: New Year's Day",
+   "support": null,
+   "date": "2027-01-01",
+   "time": "03:00",
+   "url": "https://www.flashdc.com/e/yFknc2Ecji",
+   "image": "https://epyck.s3.amazonaws.com/2333dc9c6646414191f7fd153d1ed79d_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-02:sessions-presents-ben-miller",
+   "venue": "flash",
+   "title": "Sessions presents: Ben Miller",
+   "support": null,
+   "date": "2027-01-02",
+   "time": "11:00",
+   "url": "https://www.flashdc.com/e/zZEuq7ZmmD",
+   "image": "https://epyck.s3.amazonaws.com/016ff0755cb04594bc86c22abd00c032_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-02:roman-flu-gel-binh",
+   "venue": "flash",
+   "title": "Roman Flügel - Binh",
+   "support": null,
+   "date": "2027-01-02",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/pEeFCdLAQi",
+   "image": "https://epyck.s3.amazonaws.com/efe876c9030a40ebb753eb98a51b5a0c_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-08:cristina-lazic-per-hammar",
+   "venue": "flash",
+   "title": "Cristina Lazic - Per Hammar",
+   "support": null,
+   "date": "2027-01-08",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/eLsV5iTLX2",
+   "image": "https://epyck.s3.amazonaws.com/fe81fff6a89d46f39d02560661d36586_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-09:hoomidaas-records-armen-miran-hraach",
+   "venue": "flash",
+   "title": "Hoomidaas Records: Armen Miran - Hraach",
+   "support": null,
+   "date": "2027-01-09",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/eXJae7AUnn",
+   "image": "https://epyck.s3.amazonaws.com/c6272450b66145948aee2695af1e4d08_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-15:focus-dj-maria-annie-lew",
+   "venue": "flash",
+   "title": "FOCUS: DJ MARIA. - Annie Lew",
+   "support": null,
+   "date": "2027-01-15",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/8lFZ2XDfXx",
+   "image": "https://epyck.s3.amazonaws.com/d25630cb62f544f08d7ea8c3cd987418_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-16:mad-miran",
+   "venue": "flash",
+   "title": "mad miran",
+   "support": null,
+   "date": "2027-01-16",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/Vd3CpT6h8N",
+   "image": "https://epyck.s3.amazonaws.com/0ac6b004d97b4c8184aa16c55b380605_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-17:flashy-leather-edition",
+   "venue": "flash",
+   "title": "Flashy Leather Edition!",
+   "support": null,
+   "date": "2027-01-17",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/lOAn29Q73l",
+   "image": "https://epyck.s3.amazonaws.com/c9eccfaf0af14629926878aa5309e92c_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-23:doc-martin-vinyl-set",
+   "venue": "flash",
+   "title": "Doc Martin [Vinyl Set]",
+   "support": null,
+   "date": "2027-01-23",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/oyVynWRYdf",
+   "image": "https://epyck.s3.amazonaws.com/2403799a484e44218c968cdbe1a72f28_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-29:carlos-souffront-mike-servito-open-to-close",
+   "venue": "flash",
+   "title": "Carlos Souffront & Mike Servito [open-to-close]",
+   "support": null,
+   "date": "2027-01-29",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/9bkSXvrBta",
+   "image": "https://epyck.s3.amazonaws.com/a6cb65e25dee4529a2a6ed1408468dec_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-01-30:francesca-lombardo",
+   "venue": "flash",
+   "title": "Francesca Lombardo",
+   "support": null,
+   "date": "2027-01-30",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/UGGvFtVFpT",
+   "image": "https://epyck.s3.amazonaws.com/3f832a8c432744138c2dd0077bd75205_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-02-05:optimo-espacio-the-ghost-extended-sets",
+   "venue": "flash",
+   "title": "Optimo (Espacio) - The Ghost [extended sets]",
+   "support": null,
+   "date": "2027-02-05",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/52QHhRf7ex",
+   "image": "https://epyck.s3.amazonaws.com/4544dea1a7784b4999f5ebc0ab1e380f_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-02-06:sedef-adasi-mesme",
+   "venue": "flash",
+   "title": "Sedef Adasï - Mesmé",
+   "support": null,
+   "date": "2027-02-06",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/5ZbmWmLTet",
+   "image": "https://epyck.s3.amazonaws.com/3f1a768444534b3c9b3c127fa81e488e_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-02-13:dubfire-presents-dubfire20-open-to-close",
+   "venue": "flash",
+   "title": "Dubfire presents Dubfire20 [open-to-close]",
+   "support": null,
+   "date": "2027-02-13",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/pK3PGNeJVT",
+   "image": "https://epyck.s3.amazonaws.com/2d86fa3bcc0a40d6b9fe6bf0e3b33db7_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-02-19:louie-vega",
+   "venue": "flash",
+   "title": "Louie Vega",
+   "support": null,
+   "date": "2027-02-19",
+   "time": "17:00",
+   "url": "https://www.flashdc.com/e/jxx851EmOX",
+   "image": "https://epyck.s3.amazonaws.com/67b1cdfe58a74fc09528ef92fb15bd80_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-02-20:daft-disko",
+   "venue": "flash",
+   "title": "Daft Disko",
+   "support": null,
+   "date": "2027-02-20",
+   "time": "13:00",
+   "url": "https://www.flashdc.com/e/z3Vxz2KYKN",
+   "image": "https://epyck.s3.amazonaws.com/f6dc12afc7f749078ee428f09d3ae9d0_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-02-27:sessions-presents-mr-belt-wezol",
+   "venue": "flash",
+   "title": "Sessions presents: Mr Belt & Wezol",
+   "support": null,
+   "date": "2027-02-27",
+   "time": "11:00",
+   "url": "https://www.flashdc.com/e/r70D9teEqD",
+   "image": "https://epyck.s3.amazonaws.com/b8bb4249539545c0ae44912d97d73e7d_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-03-13:para-sessions-presents-phrva",
+   "venue": "flash",
+   "title": "Para & Sessions presents: PHRVA",
+   "support": null,
+   "date": "2027-03-13",
+   "time": "11:00",
+   "url": "https://www.flashdc.com/e/hrIJld8NdI",
+   "image": "https://epyck.s3.amazonaws.com/6c0d60e93da54c98ab8015a4a4fc91d5_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  },
+  {
+   "id": "flash:2027-04-16:para-x-sessions-capochino",
+   "venue": "flash",
+   "title": "Para x Sessions: Capochino",
+   "support": null,
+   "date": "2027-04-16",
+   "time": "14:00",
+   "url": "https://www.flashdc.com/e/qHmJbKSpyn",
+   "image": "https://epyck.s3.amazonaws.com/c4c37cfd1fd34a45aaf868b83de4ed77_event.jpg",
+   "status": "scheduled",
+   "price": null,
+   "firstSeen": "2026-12-21T03:17:45.223Z"
+  }
+ ]
+}
