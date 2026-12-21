@@ -24,6 +24,19 @@ for (const v of VENUES) {
       html = await res.text();
     } catch (e) { status = e.message.slice(0, 40); }
     await writeFile(new URL(`${v.id}-${i}.html`, OUT), html);
+    // Also save a couple of linked event/calendar pages from the first page.
+    if (i === 0 && html) {
+      const host = new URL(page).host;
+      const links = [...new Set([...html.matchAll(/href=["']([^"'#]+)["']/gi)].map(m => { try { return new URL(m[1], page).href; } catch { return null; } })
+        .filter(u => u && new URL(u).host === host && /event|show|calendar|concert|tickets|performance/i.test(new URL(u).pathname) && u !== page))].slice(0, 40);
+      await writeFile(new URL(`${v.id}-links.txt`, OUT), links.join('\n'));
+      for (const [j, link] of links.filter(u => /\/(event|show|e)s?\/[^/]+/i.test(new URL(u).pathname)).slice(0, 1).entries()) {
+        try {
+          const r = await fetch(link, { headers: { 'user-agent': UA, accept: 'text/html' }, signal: AbortSignal.timeout(30000) });
+          await writeFile(new URL(`${v.id}-detail${j}.html`, OUT), `<!-- ${link} ${r.status} -->\n` + await r.text());
+        } catch { /* ignore */ }
+      }
+    }
     const events = html ? eventsFromHtml(html, v).length : 0;
     const tix = TICKETING.filter(t => html.includes(t)).join(', ');
     const feeds = [...new Set((html.match(/https?:[^"'\s<>]*(?:\.ics|\/feed\/?|\/wp-json\/[^"'\s<>]*|\/api\/[^"'\s<>]*|\.json)(?=["'\s<>])/gi) ?? []))].slice(0, 4).join('<br>');

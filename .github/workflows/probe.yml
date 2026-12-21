@@ -4,6 +4,9 @@ name: Probe venue sites
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scraper/probe.js', 'scraper/venues.js', '.github/workflows/probe.yml']
 
 permissions:
   contents: write
