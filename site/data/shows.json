@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T03:42:50.100Z",
+ "updated": "2026-12-21T11:02:20.034Z",
  "venues": {
   "930": {
    "name": "9:30 Club",
@@ -7,10 +7,10 @@
    "url": "https://www.930.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
-   "count": 76,
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
+   "count": 75,
    "notes": [
-    "https://www.930.com/: 76 events"
+    "https://www.930.com/: 75 events"
    ],
    "unavailable": false
   },
@@ -20,7 +20,7 @@
    "url": "https://theanthemdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 38,
    "notes": [
     "https://theanthemdc.com/: 38 events"
@@ -33,7 +33,7 @@
    "url": "https://www.thelincolndc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 25,
    "notes": [
     "https://www.thelincolndc.com/: 27 events"
@@ -46,7 +46,7 @@
    "url": "https://theatlantis.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 75,
    "notes": [
     "https://theatlantis.com/: 76 events"
@@ -59,8 +59,8 @@
    "url": "https://www.blackcatdc.com/schedule.html",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
-   "count": 21,
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
+   "count": 19,
    "notes": [
     "https://www.blackcatdc.com/schedule.html: 23 events"
    ],
@@ -72,7 +72,7 @@
    "url": "https://www.dc9.club/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 11,
    "notes": [
     "https://www.dc9.club/: 11 events"
@@ -99,10 +99,10 @@
    "url": "https://www.pearlstreetwarehouse.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
-   "count": 83,
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
+   "count": 82,
    "notes": [
-    "https://www.pearlstreetwarehouse.com/: 83 events"
+    "https://www.pearlstreetwarehouse.com/: 82 events"
    ],
    "unavailable": false
   },
@@ -112,7 +112,7 @@
    "url": "https://songbyrddc.com/events/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 69,
    "notes": [
     "https://songbyrddc.com/events/: 69 events"
@@ -125,10 +125,10 @@
    "url": "https://www.pieshopdc.com/shows",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
-   "count": 41,
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
+   "count": 40,
    "notes": [
-    "https://www.pieshopdc.com/shows: 41 events"
+    "https://www.pieshopdc.com/shows: 40 events"
    ],
    "unavailable": false
   },
@@ -138,7 +138,7 @@
    "url": "https://www.cometpingpong.com/livemusic",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 13,
    "notes": [
     "https://calendar.rediscoverfirebooking.com/cpp-shows/: 13 events"
@@ -151,7 +151,7 @@
    "url": "https://thehowardtheatre.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 54,
    "notes": [
     "https://thehowardtheatre.com/: 59 events"
@@ -164,7 +164,7 @@
    "url": "https://www.echostage.com/all-events/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 25,
    "notes": [
     "https://www.echostage.com/all-events/: 12 events",
@@ -174,13 +174,26 @@
    ],
    "unavailable": false
   },
+  "warner": {
+   "name": "Warner Theatre",
+   "area": "DC",
+   "url": "https://www.warnertheatredc.com/",
+   "ok": false,
+   "source": null,
+   "lastSuccess": null,
+   "count": 0,
+   "notes": [
+    "ticketmaster: no API key set"
+   ],
+   "unavailable": true
+  },
   "flash": {
    "name": "Flash",
    "area": "DC",
    "url": "https://flashdc.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 22,
    "notes": [
     "https://flashdc.com/: 22 events"
@@ -258,7 +271,7 @@
    "url": "https://merriweathermusic.com/",
    "ok": true,
    "source": "website",
-   "lastSuccess": "2026-12-21T03:42:50.100Z",
+   "lastSuccess": "2026-12-21T11:02:20.034Z",
    "count": 11,
    "notes": [
     "https://merriweathermusic.com/: 11 events"
@@ -267,71 +280,6 @@
   }
  },
  "shows": [
-  {
-   "id": "blackcat:2026-12-20:rock-n-shop",
-   "venue": "blackcat",
-   "title": "ROCK'N'SHOP",
-   "support": "A Rock'n'Roll Holiday Market, with, LES THE DJ, DJ STEVEN FAITH",
-   "date": "2026-12-20",
-   "time": "14:00",
-   "url": "https://www.blackcatdc.com/shows/rock-n-shop.html",
-   "image": null,
-   "status": "scheduled",
-   "price": null,
-   "firstSeen": "2026-12-21T03:31:11.322Z"
-  },
-  {
-   "id": "pearlstreet:2026-12-20:free-jam-band-and-cheap-beer-night-w-wharf-rats",
-   "venue": "pearlstreet",
-   "title": "FREE JAM BAND AND CHEAP BEER NIGHT w/ WHARF RATS",
-   "support": null,
-   "date": "2026-12-20",
-   "time": "18:00",
-   "url": "https://www.pearlstreetwarehouse.com/shows/wharf-rats-holiday-show-20-dec",
-   "image": null,
-   "status": "scheduled",
-   "price": null,
-   "firstSeen": "2026-12-21T03:31:11.322Z"
-  },
-  {
-   "id": "blackcat:2026-12-20:red-room-trivia",
-   "venue": "blackcat",
-   "title": "RED ROOM TRIVIA!",
-   "support": "Hosted by Sam and Sam",
-   "date": "2026-12-20",
-   "time": "19:00",
-   "url": "https://www.blackcatdc.com/shows/trivia.html",
-   "image": null,
-   "status": "scheduled",
-   "price": null,
-   "firstSeen": "2026-12-21T03:31:11.322Z"
-  },
-  {
-   "id": "pieshop:2026-12-20:nayan",
-   "venue": "pieshop",
-   "title": "Nayan",
-   "support": "Short Lives, Sonorosa",
-   "date": "2026-12-20",
-   "time": "20:00",
-   "url": "https://www.pieshopdc.com/shows/nayan-w-short-lives-sonorosa-20-dec",
-   "image": null,
-   "status": "scheduled",
-   "price": null,
-   "firstSeen": "2026-12-21T03:31:11.322Z"
-  },
-  {
-   "id": "930:2026-12-20:thievery-corporation",
-   "venue": "930",
-   "title": "Thievery Corporation",
-   "support": "Captain Planet",
-   "date": "2026-12-20",
-   "time": "20:00",
-   "url": "https://www.930.com/e/thievery-corporation-2",
-   "image": null,
-   "status": "soldout",
-   "price": null,
-   "firstSeen": "2026-12-21T03:31:11.322Z"
-  },
   {
    "id": "comet:2026-12-21:monster-movie-mondays-american-werewulf-in-london-1981",
    "venue": "comet",
